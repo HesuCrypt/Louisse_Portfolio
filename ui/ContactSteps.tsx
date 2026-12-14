@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { sound } from '../utils/sound';
+import { validateEmailAddress } from '../utils/contact';
 import { BuildItem } from '../components/builder/BuildItem';
 
 interface FormData {
@@ -35,8 +36,13 @@ export const ContactSteps: React.FC<ContactStepsProps> = ({
 }) => {
   const [step, setStep] = useState<1 | 2>(1);
 
+  const emailCheck = validateEmailAddress(formData.email);
+  const showEmailError = formData.email.trim().length > 0 && !emailCheck.valid;
+
   const canProceedStep1 =
-    Boolean(formData.inquiryType) && Boolean(formData.name.trim()) && Boolean(formData.email.trim());
+    Boolean(formData.inquiryType) &&
+    Boolean(formData.name.trim()) &&
+    emailCheck.valid;
 
   return (
     <BuildItem id="contact-window" section="contact" order={1} type="frame">
@@ -170,11 +176,33 @@ export const ContactSteps: React.FC<ContactStepsProps> = ({
                   required
                   type="email"
                   name="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   placeholder="e.g. alex@studio.co"
                   value={formData.email}
                   onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                  className={fieldStyles}
+                  aria-invalid={showEmailError}
+                  className={`${fieldStyles} ${
+                    showEmailError ? 'border-amber-400/70 focus-visible:border-amber-400' : ''
+                  }`}
                 />
+                {showEmailError && emailCheck.error && (
+                  <span className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px] normal-case tracking-normal text-amber-300">
+                    <span>{emailCheck.error}</span>
+                    {emailCheck.suggestion && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          setFormData((prev) => ({ ...prev, email: emailCheck.suggestion! }));
+                        }}
+                        className="cursor-pointer rounded border border-emerald-400/50 bg-emerald-950/40 px-2 py-0.5 text-emerald-300 transition-colors hover:bg-emerald-900/50"
+                      >
+                        Fix to {emailCheck.suggestion}
+                      </button>
+                    )}
+                  </span>
+                )}
               </label>
               </BuildItem>
             </div>

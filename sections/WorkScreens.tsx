@@ -71,6 +71,32 @@ const screenProjects: ScreenProject[] = [
     summary:
       'Architected custom florist storefront ahead of the Mother’s Day rush, streamlining the mobile checkout funnel and boosting checkout completion rates.',
   },
+  {
+    id: 'presidentorder',
+    title: 'Executive Order: Zero',
+    tagline: 'Tactical 3D Presidential Zombie Survival',
+    category: '3D WebGL Game',
+    metric: '6-Act Campaign + Sandbox',
+    url: 'https://presidentorder.vercel.app/',
+    displayUrl: 'presidentorder.vercel.app',
+    tech: ['Three.js', 'TypeScript', 'WebGL', 'Squad AI'],
+    gradient: 'from-cyan-950/30 via-[#0d131a] to-[#07090d]',
+    summary:
+      'Lead the President and 5 Secret Service agents through a 6-act tactical zombie survival campaign or open-world D.C. sandbox with medical survival mechanics and drivable vehicles.',
+  },
+  {
+    id: 'cubaoshift',
+    title: 'Cubao Shift',
+    tagline: 'Metro Manila Taxi Dispatch & Driving Game',
+    category: 'Canvas 2D Game / PWA',
+    metric: 'Live Dispatch Sim',
+    url: 'https://drivegrab.vercel.app/',
+    displayUrl: 'drivegrab.vercel.app',
+    tech: ['HTML5 Canvas', 'JavaScript', 'PWA', 'Mobile Touch'],
+    gradient: 'from-emerald-950/35 via-[#0d1714] to-[#070908]',
+    summary:
+      'Navigate late-afternoon Cubao, Quezon City streets—accepting passenger dispatches from Farmers Market to Cubao Busport with live route previews and mobile-first controls.',
+  },
 ];
 
 export const WorkScreens: React.FC = () => {

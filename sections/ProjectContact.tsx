@@ -4,7 +4,11 @@ import emailjs from '@emailjs/browser';
 import { ArrowUpRight } from 'lucide-react';
 import { socials } from '../data/socials';
 import { containerVariants, itemVariants } from '../motion/variants';
-import { buildProjectInquiryEmail } from '../utils/contact';
+import {
+  buildProjectInquiryEmail,
+  validateEmailAddress,
+  verifyEmailDomainMx,
+} from '../utils/contact';
 import { Container } from '../ui/Container';
 import { Body, H2 } from '../ui/Text';
 
@@ -27,26 +31,58 @@ export const ProjectContact: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const emailCheck = validateEmailAddress(formData.email);
+    if (!emailCheck.valid) {
+      setSubmitFeedback(emailCheck.error || 'Enter a valid email address so I can reply.');
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitFeedback('');
 
-    const builtEmail = buildProjectInquiryEmail(formData);
+    const hasValidMx = await verifyEmailDomainMx(emailCheck.normalized);
+    if (!hasValidMx) {
+      setSubmitFeedback('That email domain cannot receive replies. Please double-check your email.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    const cleanData = {
+      ...formData,
+      name: formData.name.trim(),
+      email: emailCheck.normalized,
+      message: formData.message.trim(),
+    };
+
+    const builtEmail = buildProjectInquiryEmail(cleanData);
     const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
     if (serviceId && templateId && publicKey) {
       try {
+        const submittedAt = new Date().toLocaleString('en-PH', {
+          timeZone: 'Asia/Manila',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        });
+
         await emailjs.send(
           serviceId,
           templateId,
           {
-            name: formData.name,
-            email: formData.email,
-            project_type: formData.projectType,
-            budget: formData.budget,
-            timeline: formData.timeline,
-            message: formData.message,
+            title: builtEmail.subject,
+            subject: builtEmail.subject,
+            name: cleanData.name,
+            email: cleanData.email,
+            reply_to: cleanData.email,
+            project_type: cleanData.projectType,
+            budget: cleanData.budget,
+            timeline: cleanData.timeline,
+            raw_message: cleanData.message,
+            message: builtEmail.body,
+            submitted_at: `${submittedAt} PHT`,
           },
           { publicKey }
         );

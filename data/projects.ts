@@ -27,6 +27,34 @@ export const projects: Project[] = [
     architecture: "Client-side windowing state engine with zero-dependency procedural audio nodes and reactive layout coordination."
   },
   {
+    title: "Executive Order: Zero",
+    description: "Tactical 3D presidential zombie survival game featuring Secret Service squad command, a 6-act campaign, open-world D.C. sandbox, medical survival mechanics, and drivable vehicles.",
+    tech: "React, TypeScript, Three.js, WebGL",
+    category: "Game",
+    live: "https://presidentorder.vercel.app/",
+    featured: true,
+    highlights: [
+      "6-act tactical survival campaign plus open-world Washington D.C. sandbox mode",
+      "Real-time squad command AI for 5 Secret Service agents protecting the President",
+      "Drivable vehicles and deep Build 42-inspired medical & inventory survival mechanics"
+    ],
+    architecture: "Three.js WebGL 3D engine coupled with tactical squad state machines and mobile/desktop controls."
+  },
+  {
+    title: "Cubao Shift",
+    description: "A Metro Manila taxi dispatch and street-driving game set in late-afternoon Cubao, Quezon City—accept passenger fares, preview live routes, and navigate city blocks.",
+    tech: "HTML5 Canvas, JavaScript, CSS3, PWA",
+    category: "Game",
+    live: "https://drivegrab.vercel.app/",
+    featured: true,
+    highlights: [
+      "Authentic Cubao, Quezon City street layout from Farmers Market to Cubao Busport",
+      "Live dispatch system with fare acceptance, route previewing, and goal tracking",
+      "Installable PWA tuned for responsive mobile touch and keyboard driving controls"
+    ],
+    architecture: "Lightweight zero-framework Canvas 2D driving loop with custom dispatch state and PWA offline manifest."
+  },
+  {
     title: "Fruit Jam",
     description: "A viral browser game for an ISSY Cosmetics campaign that scaled to 3,400 concurrent players in three days under heavy real-time traffic.",
     tech: "Web Game, Real-time Architecture, Database Optimization",

@@ -9,7 +9,49 @@ import { containerVariants, itemVariants } from '../motion/variants';
 import { openAIChat } from '../ui/AIChatWidget';
 import { sound } from '../utils/sound';
 import { BuildItem } from '../components/builder/BuildItem';
-import { ArrowUpRight, Bot, ChevronDown, Quote, Star } from 'lucide-react';
+import { ArrowUpRight, Bot, ChevronDown, Gamepad2, Play, Quote } from 'lucide-react';
+
+interface PlayableGame {
+  id: string;
+  title: string;
+  subtitle: string;
+  genre: string;
+  mode: string;
+  description: string;
+  highlights: string[];
+  tech: string[];
+  url: string;
+  displayUrl: string;
+}
+
+const playableGames: PlayableGame[] = [
+  {
+    id: 'executive-order-zero',
+    title: 'Executive Order: Zero',
+    subtitle: 'Presidential Zombie Survival',
+    genre: '3D Tactical Survival',
+    mode: '6-Act Campaign + D.C. Sandbox',
+    description:
+      'Lead the President and 5 Secret Service agents through a 6-act tactical zombie survival campaign or open-world Washington D.C. sandbox with Build 42-style medical mechanics and drivable vehicles.',
+    highlights: ['5-Agent Squad Command', 'Drivable Vehicles', 'Medical Survival System'],
+    tech: ['Three.js', 'TypeScript', 'WebGL', 'Squad AI'],
+    url: 'https://presidentorder.vercel.app/',
+    displayUrl: 'presidentorder.vercel.app',
+  },
+  {
+    id: 'cubao-shift',
+    title: 'Cubao Shift',
+    subtitle: 'Metro Manila Taxi Dispatch Sim',
+    genre: '2D Arcade Driving / PWA',
+    mode: 'Socorro District · Live Dispatch',
+    description:
+      'Navigate late-afternoon Cubao, Quezon City streets—accepting passenger dispatches from Farmers Market to Cubao Busport with live route previews, goal tracking, and mobile touch controls.',
+    highlights: ['Live Fare Dispatch', 'Route Preview Radar', 'Installable Mobile PWA'],
+    tech: ['HTML5 Canvas', 'JavaScript', 'CSS3', 'PWA'],
+    url: 'https://drivegrab.vercel.app/',
+    displayUrl: 'drivegrab.vercel.app',
+  },
+];
 
 const endorsements = [
   {
@@ -76,7 +118,7 @@ const projectVisualMeta: Record<
 
 export const Projects: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('projects');
-  const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'endorsements'>('all');
+  const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('all');
   const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
 
   // Sync hash links for deep links like #testimonials
@@ -116,12 +158,12 @@ export const Projects: React.FC = () => {
               label={label}
               title="Commercial platforms & client results"
               build={{ id: 'proj-title', section: 'projects', order: 1 }}
-              meta="4 Platforms · 2 Verified Reviews"
+              meta={`${featured.length} Platforms · ${playableGames.length} Games · ${endorsements.length} Verified Reviews`}
               description="Production systems engineered for measurable revenue, peak concurrency, and verified client satisfaction."
             />
 
             {/* View Mode Segmented Filter */}
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-2xl border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase sm:rounded-full">
               <button
                 type="button"
                 onClick={() => {
@@ -156,6 +198,21 @@ export const Projects: React.FC = () => {
                 type="button"
                 onClick={() => {
                   sound.playClick();
+                  setViewMode('games');
+                }}
+                className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${
+                  viewMode === 'games'
+                    ? 'bg-paper font-semibold text-ink shadow-sm'
+                    : 'text-fg-dim hover:text-fg'
+                }`}
+              >
+                03 · Games ({playableGames.length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
                   setViewMode('endorsements');
                 }}
                 className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${
@@ -164,7 +221,7 @@ export const Projects: React.FC = () => {
                     : 'text-fg-dim hover:text-fg'
                 }`}
               >
-                03 · Endorsements ({endorsements.length})
+                04 · Endorsements ({endorsements.length})
               </button>
             </div>
           </div>
@@ -384,12 +441,148 @@ export const Projects: React.FC = () => {
             </div>
           )}
 
-          {/* 2. Client Endorsements Subsection */}
+          {/* 2. Playable Browser Games Subsection */}
+          {(viewMode === 'all' || viewMode === 'games') && (
+            <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
+              {viewMode === 'all' && (
+                <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
+                  <span>Part 02 / Playable Browser Games</span>
+                  <span>Interactive 3D &amp; Canvas 2D Builds</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {playableGames.map((game, index) => (
+                  <BuildItem
+                    key={game.id}
+                    id={`proj-game-${index}`}
+                    section="projects"
+                    order={60 + index * 10}
+                    type="frame"
+                    accent="cyan"
+                    className="h-full"
+                  >
+                    <motion.article
+                      variants={itemVariants}
+                      className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/40 md:p-8"
+                    >
+                      <div>
+                        {/* Top Row: Index + Genre + Live Playable Status */}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <span className="tnum font-mono text-2xs text-fg-faint">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
+                            <span className="h-1 w-1 rounded-full bg-line-strong" />
+                            <span className="inline-flex items-center gap-1.5 font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
+                              <Gamepad2 size={12} className="text-emerald-400" />
+                              <span>{game.genre}</span>
+                            </span>
+                          </div>
+
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 px-2.5 py-0.5 font-mono text-2xs tracking-wider2 text-emerald-400 uppercase">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                            Playable Live
+                          </span>
+                        </div>
+
+                        {/* Title + Mode Bar */}
+                        <div className="mt-5 border-y border-line py-5">
+                          <H3 className="text-xl md:text-2xl">
+                            <BuildItem
+                              as="span"
+                              id={`proj-game-title-${index}`}
+                              section="projects"
+                              order={61 + index * 10}
+                              type="typewriter"
+                              content={game.title}
+                              className="block"
+                            />
+                          </H3>
+                          <p className="mt-1 font-mono text-xs text-emerald-400/90">
+                            {game.subtitle} &middot; <span className="text-fg-dim">{game.mode}</span>
+                          </p>
+                          <p className="mt-3 text-[0.875rem] leading-relaxed text-fg-muted">
+                            {game.description}
+                          </p>
+                        </div>
+
+                        {/* Highlights */}
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {game.highlights.map((highlight) => (
+                            <span
+                              key={highlight}
+                              className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-2xs text-fg-dim"
+                            >
+                              {highlight}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Footer: Tech + Play CTA */}
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          {game.tech.map((t) => (
+                            <span
+                              key={t}
+                              className="border border-line px-2 py-0.5 font-mono text-2xs text-fg-faint"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              openAIChat(
+                                `Tell me how Louisse built the "${game.title}" browser game (${game.displayUrl}) and what systems power it.`
+                              );
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
+                          >
+                            <Bot size={12} />
+                            <span>AI Notes</span>
+                          </button>
+
+                          <BuildItem
+                            as="span"
+                            id={`proj-game-cta-${index}`}
+                            section="projects"
+                            order={62 + index * 10}
+                            type="stamp"
+                            className="inline-flex"
+                          >
+                            <a
+                              href={game.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => sound.playClick()}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-emerald-300"
+                            >
+                              <Play size={11} className="fill-current" />
+                              <span>Play Game</span>
+                              <ArrowUpRight size={12} />
+                            </a>
+                          </BuildItem>
+                        </div>
+                      </div>
+                    </motion.article>
+                  </BuildItem>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 3. Client Endorsements Subsection */}
           {(viewMode === 'all' || viewMode === 'endorsements') && (
             <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
               {viewMode === 'all' && (
                 <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
-                  <span>Part 02 / Client Endorsements</span>
+                  <span>Part 03 / Client Endorsements</span>
                   <span>Direct client testimonials &amp; verified reviews</span>
                 </div>
               )}

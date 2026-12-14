@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildGeneralInquiryEmail,
   buildProjectInquiryEmail,
+  validateEmailAddress,
 } from '@/utils/contact';
 
 describe('contact email builders', () => {
@@ -31,5 +32,19 @@ describe('contact email builders', () => {
     expect(result.subject).toBe('New Project Inquiry: Business Website');
     expect(result.body).toContain('Budget: PHP 30k to PHP 40k');
     expect(result.body).toContain('Timeline: Within 2 to 4 weeks');
+  });
+
+  it('validates email format and flags common domain typos', () => {
+    expect(validateEmailAddress('alex@studio.co')).toEqual({
+      valid: true,
+      normalized: 'alex@studio.co',
+    });
+    expect(validateEmailAddress('not-an-email').valid).toBe(false);
+    expect(validateEmailAddress('user@gmial.com')).toEqual({
+      valid: false,
+      normalized: 'user@gmial.com',
+      suggestion: 'user@gmail.com',
+      error: 'Did you mean user@gmail.com?',
+    });
   });
 });
