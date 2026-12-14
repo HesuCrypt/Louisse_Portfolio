@@ -9,6 +9,7 @@ import { containerVariants, itemVariants } from '../motion/variants';
 import { openAIChat } from '../ui/AIChatWidget';
 import { sound } from '../utils/sound';
 import { BuildItem } from '../components/builder/BuildItem';
+import { SitePreviewFrame } from '../ui/SitePreviewFrame';
 import { ArrowUpRight, Bot, ChevronDown, Gamepad2, Play, Quote } from 'lucide-react';
 
 interface PlayableGame {
@@ -163,77 +164,75 @@ export const Projects: React.FC = () => {
             />
 
             {/* View Mode Segmented Filter */}
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-2xl border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase sm:rounded-full">
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  setViewMode('all');
-                }}
-                className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${
-                  viewMode === 'all'
-                    ? 'bg-paper font-semibold text-ink shadow-sm'
-                    : 'text-fg-dim hover:text-fg'
-                }`}
-              >
-                01 · All Proof
-              </button>
+            <BuildItem id="proj-filter-bar" section="projects" order={5} type="stamp" className="shrink-0">
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-2xl border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase sm:rounded-full">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setViewMode('all');
+                  }}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'all'
+                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                      : 'text-fg-dim hover:text-fg'
+                    }`}
+                >
+                  01 · All Proof
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  setViewMode('platforms');
-                }}
-                className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${
-                  viewMode === 'platforms'
-                    ? 'bg-paper font-semibold text-ink shadow-sm'
-                    : 'text-fg-dim hover:text-fg'
-                }`}
-              >
-                02 · Platforms ({featured.length})
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setViewMode('platforms');
+                  }}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'platforms'
+                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                      : 'text-fg-dim hover:text-fg'
+                    }`}
+                >
+                  02 · Platforms ({featured.length})
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  setViewMode('games');
-                }}
-                className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${
-                  viewMode === 'games'
-                    ? 'bg-paper font-semibold text-ink shadow-sm'
-                    : 'text-fg-dim hover:text-fg'
-                }`}
-              >
-                03 · Games ({playableGames.length})
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setViewMode('games');
+                  }}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'games'
+                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                      : 'text-fg-dim hover:text-fg'
+                    }`}
+                >
+                  03 · Games ({playableGames.length})
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  setViewMode('endorsements');
-                }}
-                className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${
-                  viewMode === 'endorsements'
-                    ? 'bg-paper font-semibold text-ink shadow-sm'
-                    : 'text-fg-dim hover:text-fg'
-                }`}
-              >
-                04 · Endorsements ({endorsements.length})
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setViewMode('endorsements');
+                  }}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'endorsements'
+                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                      : 'text-fg-dim hover:text-fg'
+                    }`}
+                >
+                  04 · Endorsements ({endorsements.length})
+                </button>
+              </div>
+            </BuildItem>
           </div>
 
           {/* 1. Commercial Platforms Grid */}
           {(viewMode === 'all' || viewMode === 'platforms') && (
             <div className="mt-10">
               {viewMode === 'all' && (
-                <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
+                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Part 01 / Production Platforms" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
                   <span>Part 01 / Production Platforms</span>
                   <span>Click to inspect stack &amp; telemetry</span>
-                </div>
+                </BuildItem>
               )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -256,184 +255,190 @@ export const Projects: React.FC = () => {
                       type="frame"
                       className="h-full"
                     >
-                    <motion.article
-                      variants={itemVariants}
-                      className={`group flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-300 md:p-8 ${
-                        isExpanded
-                          ? 'border-white/30 bg-[#12141a]'
-                          : 'border-white/10 bg-[#0c0d11] hover:-translate-y-1 hover:border-white/20'
-                      }`}
-                    >
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        aria-expanded={isExpanded}
-                        onClick={() => toggleExpand(item.company)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            toggleExpand(item.company);
-                          }
-                        }}
-                        className="cursor-pointer select-none"
+                      <motion.article
+                        variants={itemVariants}
+                        className={`group flex h-full flex-col justify-between rounded-2xl border p-4 transition-all duration-300 sm:p-6 md:p-8 ${isExpanded
+                            ? 'border-white/30 bg-[#12141a]'
+                            : 'border-white/10 bg-[#0c0d11] hover:-translate-y-1 hover:border-white/20'
+                          }`}
                       >
-                        {/* Top Row: Index + Role + Status */}
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-2.5">
-                            <span className="tnum font-mono text-2xs text-fg-faint">
-                              {String(index + 1).padStart(2, '0')}
-                            </span>
-                            <span className="h-1 w-1 rounded-full bg-line-strong" />
-                            <span className="font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
-                              {item.role}
-                            </span>
-                          </div>
-
-                          <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                            {item.status}
-                          </span>
-                        </div>
-
-                        {/* Middle Row: Company Title + Big Outcome Metric & Telemetry Bars */}
-                        <div className="mt-5 flex items-end justify-between gap-4 border-y border-line py-5">
-                          <div>
-                            <H3 className="text-xl md:text-2xl">
-                              <BuildItem
-                                as="span"
-                                id={`proj-title-${index}`}
-                                section="projects"
-                                order={11 + index * 10}
-                                type="typewriter"
-                                content={item.company}
-                                className="block"
-                              />
-                            </H3>
-                            <p className="mt-1 font-mono text-xs text-fg-dim">
-                              {meta.metricLabel}:{' '}
-                              <span className="tnum font-semibold text-fg">{meta.metricNumber}</span>
-                            </p>
-                          </div>
-
-                          {/* Signal Bars (Emerald peak indicator) */}
-                          <div className="flex h-9 items-end gap-1.5" aria-hidden="true">
-                            {meta.bars.map((heightPct, barIdx) => (
-                              <div
-                                key={barIdx}
-                                style={{ height: `${heightPct}%` }}
-                                className={`w-1.5 transition-colors duration-200 group-hover:bg-paper ${
-                                  barIdx === meta.bars.length - 1
-                                    ? 'bg-emerald-400'
-                                    : 'bg-line-strong'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Compact Footer Row */}
-                        <div className="mt-4 flex items-center justify-between gap-3">
-                          <div className="flex flex-wrap gap-1.5">
-                            {meta.tags.slice(0, 3).map((tag, tagIndex) => (
-                              <BuildItem
-                                as="span"
-                                key={tag}
-                                id={`proj-tag-${index}-${tagIndex}`}
-                                section="projects"
-                                order={12 + index * 10 + tagIndex}
-                                type="stamp"
-                                className="inline-flex"
-                              >
-                                <span className="border border-line px-2 py-0.5 font-mono text-xs text-fg-dim">
-                                  {tag}
-                                </span>
-                              </BuildItem>
-                            ))}
-                            {quote && (
-                              <span className="inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-950/20 px-2 py-0.5 font-mono text-xs text-emerald-400">
-                                <Quote size={10} />
-                                <span>Endorsed</span>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-expanded={isExpanded}
+                          onClick={() => toggleExpand(item.company)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              toggleExpand(item.company);
+                            }
+                          }}
+                          className="cursor-pointer select-none"
+                        >
+                          {/* Top Row: Index + Role + Status */}
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2.5">
+                              <span className="tnum font-mono text-2xs text-fg-faint">
+                                {String(index + 1).padStart(2, '0')}
                               </span>
-                            )}
+                              <span className="h-1 w-1 rounded-full bg-line-strong" />
+                              <span className="font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
+                                {item.role}
+                              </span>
+                            </div>
+
+                            <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                              {item.status}
+                            </span>
                           </div>
 
-                          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tracking-wider2 text-fg-muted uppercase group-hover:text-fg">
-                            <span>{isExpanded ? 'Close' : 'Details'}</span>
-                            <ChevronDown
-                              size={12}
-                              className={`transition-transform duration-200 ${
-                                isExpanded ? 'rotate-180 text-emerald-400' : ''
-                              }`}
-                            />
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Click-to-Reveal Details Drawer */}
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="mt-5 border-t border-line pt-4">
-                              <p className="text-[0.875rem] leading-relaxed text-fg-muted">
-                                {item.description}
+                          {/* Middle Row: Company Title + Big Outcome Metric & Telemetry Bars */}
+                          <div className="mt-5 flex items-end justify-between gap-4 border-y border-line py-5">
+                            <div>
+                              <H3 className="text-xl md:text-2xl">
+                                <BuildItem
+                                  as="span"
+                                  id={`proj-title-${index}`}
+                                  section="projects"
+                                  order={11 + index * 10}
+                                  type="typewriter"
+                                  content={item.company}
+                                  className="block"
+                                />
+                              </H3>
+                              <p className="mt-1 font-mono text-xs text-fg-dim">
+                                {meta.metricLabel}:{' '}
+                                <span className="tnum font-semibold text-fg">{meta.metricNumber}</span>
                               </p>
-
-                              {/* Embedded Client Endorsement Callout */}
-                              {quote && (
-                                <div className="mt-4 rounded-lg border border-line-mid bg-panel p-4">
-                                  <div className="flex items-center justify-between gap-2 border-b border-line pb-2 font-mono text-2xs text-emerald-400 uppercase">
-                                    <span className="flex items-center gap-1.5">
-                                      <Quote size={12} />
-                                      <span>Verified Client Endorsement</span>
-                                    </span>
-                                    <span>{quote.author}, {quote.title}</span>
-                                  </div>
-                                  <p className="mt-2 text-[0.85rem] font-medium italic text-fg">
-                                    &ldquo;{quote.lead}&rdquo;
-                                  </p>
-                                  <p className="mt-1 text-2xs leading-relaxed text-fg-dim">
-                                    {quote.body}
-                                  </p>
-                                </div>
-                              )}
-
-                              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    sound.playClick();
-                                    openAIChat(
-                                      `Can you tell me how Louisse engineered the ${item.company} project and achieved "${item.stat}"?`
-                                    );
-                                  }}
-                                  className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
-                                >
-                                  <Bot size={13} />
-                                  <span>Ask AI Case Study</span>
-                                </button>
-
-                                <a
-                                  href={item.link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={() => sound.playClick()}
-                                  className="inline-flex items-center gap-1.5 bg-paper px-3.5 py-1.5 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-fg/90"
-                                >
-                                  <span>Visit Platform</span>
-                                  <ArrowUpRight size={12} />
-                                </a>
-                              </div>
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.article>
+
+                            {/* Signal Bars (Emerald peak indicator) */}
+                            <div className="flex h-9 items-end gap-1.5" aria-hidden="true">
+                              {meta.bars.map((heightPct, barIdx) => (
+                                <div
+                                  key={barIdx}
+                                  style={{ height: `${heightPct}%` }}
+                                  className={`w-1.5 transition-colors duration-200 group-hover:bg-paper ${barIdx === meta.bars.length - 1
+                                      ? 'bg-emerald-400'
+                                      : 'bg-line-strong'
+                                    }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Live Site Visual Preview */}
+                          <SitePreviewFrame
+                            title={item.company}
+                            url={item.link}
+                            subtitle={meta.metricLabel}
+                            badge={item.status}
+                            ctaLabel="Visit"
+                          />
+
+                          {/* Compact Footer Row */}
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap gap-1.5">
+                              {meta.tags.slice(0, 3).map((tag, tagIndex) => (
+                                <BuildItem
+                                  as="span"
+                                  key={tag}
+                                  id={`proj-tag-${index}-${tagIndex}`}
+                                  section="projects"
+                                  order={12 + index * 10 + tagIndex}
+                                  type="stamp"
+                                  className="inline-flex"
+                                >
+                                  <span className="border border-line px-2 py-0.5 font-mono text-xs text-fg-dim">
+                                    {tag}
+                                  </span>
+                                </BuildItem>
+                              ))}
+                              {quote && (
+                                <span className="inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-950/20 px-2 py-0.5 font-mono text-xs text-emerald-400">
+                                  <Quote size={10} />
+                                  <span>Endorsed</span>
+                                </span>
+                              )}
+                            </div>
+
+                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tracking-wider2 text-fg-muted uppercase group-hover:text-fg">
+                              <span>{isExpanded ? 'Close' : 'Details'}</span>
+                              <ChevronDown
+                                size={12}
+                                className={`transition-transform duration-200 ${isExpanded ? 'rotate-180 text-emerald-400' : ''
+                                  }`}
+                              />
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Click-to-Reveal Details Drawer */}
+                        <AnimatePresence initial={false}>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="mt-5 border-t border-line pt-4">
+                                <p className="text-[0.875rem] leading-relaxed text-fg-muted">
+                                  {item.description}
+                                </p>
+
+                                {/* Embedded Client Endorsement Callout */}
+                                {quote && (
+                                  <div className="mt-4 rounded-lg border border-line-mid bg-panel p-4">
+                                    <div className="flex items-center justify-between gap-2 border-b border-line pb-2 font-mono text-2xs text-emerald-400 uppercase">
+                                      <span className="flex items-center gap-1.5">
+                                        <Quote size={12} />
+                                        <span>Verified Client Endorsement</span>
+                                      </span>
+                                      <span>{quote.author}, {quote.title}</span>
+                                    </div>
+                                    <p className="mt-2 text-[0.85rem] font-medium italic text-fg">
+                                      &ldquo;{quote.lead}&rdquo;
+                                    </p>
+                                    <p className="mt-1 text-2xs leading-relaxed text-fg-dim">
+                                      {quote.body}
+                                    </p>
+                                  </div>
+                                )}
+
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      sound.playClick();
+                                      openAIChat(
+                                        `Can you tell me how Louisse engineered the ${item.company} project and achieved "${item.stat}"?`
+                                      );
+                                    }}
+                                    className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
+                                  >
+                                    <Bot size={13} />
+                                    <span>Ask AI Case Study</span>
+                                  </button>
+
+                                  <a
+                                    href={item.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => sound.playClick()}
+                                    className="inline-flex items-center gap-1.5 bg-paper px-3.5 py-1.5 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-fg/90"
+                                  >
+                                    <span>Visit Platform</span>
+                                    <ArrowUpRight size={12} />
+                                  </a>
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.article>
                     </BuildItem>
                   );
                 })}
@@ -445,10 +450,10 @@ export const Projects: React.FC = () => {
           {(viewMode === 'all' || viewMode === 'games') && (
             <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
               {viewMode === 'all' && (
-                <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
+                <BuildItem id="proj-part-2" section="projects" order={58} type="typewriter" content="Part 02 / Playable Browser Games" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
                   <span>Part 02 / Playable Browser Games</span>
                   <span>Interactive 3D &amp; Canvas 2D Builds</span>
-                </div>
+                </BuildItem>
               )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -464,7 +469,7 @@ export const Projects: React.FC = () => {
                   >
                     <motion.article
                       variants={itemVariants}
-                      className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/40 md:p-8"
+                      className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/40 sm:p-6 md:p-8"
                     >
                       <div>
                         {/* Top Row: Index + Genre + Live Playable Status */}
@@ -507,6 +512,16 @@ export const Projects: React.FC = () => {
                           </p>
                         </div>
 
+                        {/* Live Playable / Screenshot Preview */}
+                        <SitePreviewFrame
+                          title={game.title}
+                          url={game.url}
+                          subtitle={game.mode}
+                          badge="Playable Live"
+                          allowEmbed
+                          ctaLabel="Full Screen"
+                        />
+
                         {/* Highlights */}
                         <div className="mt-4 flex flex-wrap gap-1.5">
                           {game.highlights.map((highlight) => (
@@ -521,7 +536,7 @@ export const Projects: React.FC = () => {
                       </div>
 
                       {/* Footer: Tech + Play CTA */}
-                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                      <div className="mt-6 flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex flex-wrap gap-1.5">
                           {game.tech.map((t) => (
                             <span
@@ -533,7 +548,7 @@ export const Projects: React.FC = () => {
                           ))}
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                           <button
                             type="button"
                             onClick={() => {
@@ -542,7 +557,7 @@ export const Projects: React.FC = () => {
                                 `Tell me how Louisse built the "${game.title}" browser game (${game.displayUrl}) and what systems power it.`
                               );
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
+                            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
                           >
                             <Bot size={12} />
                             <span>AI Notes</span>
@@ -561,7 +576,7 @@ export const Projects: React.FC = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => sound.playClick()}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-emerald-300"
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-emerald-300"
                             >
                               <Play size={11} className="fill-current" />
                               <span>Play Game</span>
@@ -581,10 +596,10 @@ export const Projects: React.FC = () => {
           {(viewMode === 'all' || viewMode === 'endorsements') && (
             <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
               {viewMode === 'all' && (
-                <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
+                <BuildItem id="proj-part-3" section="projects" order={98} type="typewriter" content="Part 03 / Client Endorsements" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
                   <span>Part 03 / Client Endorsements</span>
                   <span>Direct client testimonials &amp; verified reviews</span>
-                </div>
+                </BuildItem>
               )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -597,63 +612,63 @@ export const Projects: React.FC = () => {
                     type="frame"
                     className="h-full"
                   >
-                  <motion.figure
-                    variants={itemVariants}
-                    className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 md:p-8"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="tnum font-mono text-2xs text-fg-faint">
-                            {String(index + 1).padStart(2, '0')}
+                    <motion.figure
+                      variants={itemVariants}
+                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 md:p-8"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="tnum font-mono text-2xs text-fg-faint">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
+                            <span className="h-1 w-1 rounded-full bg-line-strong" />
+                            <span className="font-mono text-2xs text-emerald-400 uppercase tracking-wider2">
+                              {item.metric}
+                            </span>
+                          </div>
+                          <Quote size={16} className="text-fg-faint" />
+                        </div>
+
+                        <blockquote className="mt-5">
+                          <p className="font-sans text-lg leading-[1.38] font-medium tracking-[-0.02em] text-fg md:text-xl">
+                            &ldquo;{item.lead}&rdquo;
+                          </p>
+                          <p className="mt-3 text-[0.875rem] leading-relaxed text-fg-muted">
+                            {item.body}
+                          </p>
+                        </blockquote>
+                      </div>
+
+                      <figcaption className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+                        <div>
+                          <span className="block font-sans text-sm font-semibold text-fg">
+                            {item.author}
                           </span>
-                          <span className="h-1 w-1 rounded-full bg-line-strong" />
-                          <span className="font-mono text-2xs text-emerald-400 uppercase tracking-wider2">
-                            {item.metric}
+                          <span className="mt-0.5 block font-mono text-2xs text-fg-dim">
+                            {item.title}, {item.company} &middot; {item.location}
                           </span>
                         </div>
-                        <Quote size={16} className="text-fg-faint" />
-                      </div>
 
-                      <blockquote className="mt-5">
-                        <p className="font-sans text-lg leading-[1.38] font-medium tracking-[-0.02em] text-fg md:text-xl">
-                          &ldquo;{item.lead}&rdquo;
-                        </p>
-                        <p className="mt-3 text-[0.875rem] leading-relaxed text-fg-muted">
-                          {item.body}
-                        </p>
-                      </blockquote>
-                    </div>
+                        <div className="flex items-center gap-3">
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => sound.playClick()}
+                            className="inline-flex items-center gap-1 font-mono text-2xs text-fg-dim uppercase transition-colors hover:text-fg"
+                          >
+                            <span>Visit</span>
+                            <ArrowUpRight size={11} />
+                          </a>
 
-                    <figcaption className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-                      <div>
-                        <span className="block font-sans text-sm font-semibold text-fg">
-                          {item.author}
-                        </span>
-                        <span className="mt-0.5 block font-mono text-2xs text-fg-dim">
-                          {item.title}, {item.company} &middot; {item.location}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <a
-                          href={item.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => sound.playClick()}
-                          className="inline-flex items-center gap-1 font-mono text-2xs text-fg-dim uppercase transition-colors hover:text-fg"
-                        >
-                          <span>Visit</span>
-                          <ArrowUpRight size={11} />
-                        </a>
-
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-line-mid bg-ink px-2.5 py-0.5 font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                          Verified
-                        </span>
-                      </div>
-                    </figcaption>
-                  </motion.figure>
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-line-mid bg-ink px-2.5 py-0.5 font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                            Verified
+                          </span>
+                        </div>
+                      </figcaption>
+                    </motion.figure>
                   </BuildItem>
                 ))}
               </div>

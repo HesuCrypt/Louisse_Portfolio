@@ -4,6 +4,7 @@ import { ArrowUpRight, ExternalLink, Globe, Sparkles } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { SectionHeader } from '../ui/SectionHeader';
 import { sound } from '../utils/sound';
+import { BuildItem } from '../components/builder/BuildItem';
 
 interface ScreenProject {
   id: string;
@@ -109,16 +110,25 @@ export const WorkScreens: React.FC = () => {
         <SectionHeader
           index="03"
           title="Visual Systems"
+          build={{ id: 'ws-title', section: 'workscreens', order: 1 }}
           description="A visual look into shipped production storefronts, high-concurrency campaigns, and custom web applications."
         />
 
         {/* Tab Selector Strip */}
         <div className="mt-10 flex flex-wrap gap-2.5">
-          {screenProjects.map((p) => {
+          {screenProjects.map((p, idx) => {
             const isActive = p.id === activeTab;
             return (
-              <button
+              <BuildItem
+                as="span"
                 key={p.id}
+                id={`ws-tab-${idx}`}
+                section="workscreens"
+                order={5 + idx}
+                type="stamp"
+                className="inline-flex"
+              >
+              <button
                 type="button"
                 onClick={() => {
                   sound.playClick();
@@ -141,11 +151,13 @@ export const WorkScreens: React.FC = () => {
                   {p.metric}
                 </span>
               </button>
+              </BuildItem>
             );
           })}
         </div>
 
         {/* Browser Mockup Showcase Card */}
+        <BuildItem id="ws-browser-frame" section="workscreens" order={20} type="frame" accent="cyan">
         <AnimatePresence mode="wait">
           <motion.div
             key={project.id}
@@ -156,52 +168,60 @@ export const WorkScreens: React.FC = () => {
             className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#0c0d11] shadow-2xl"
           >
             {/* Browser Window Chrome */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#08090b] px-6 py-4">
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-white/15" />
-                <span className="h-3 w-3 rounded-full bg-white/15" />
-                <span className="h-3 w-3 rounded-full bg-white/15" />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#08090b] px-4 py-3 sm:px-6 sm:py-4">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-white/15 sm:h-3 sm:w-3" />
+                <span className="h-2.5 w-2.5 rounded-full bg-white/15 sm:h-3 sm:w-3" />
+                <span className="h-2.5 w-2.5 rounded-full bg-white/15 sm:h-3 sm:w-3" />
               </div>
 
               {/* URL Address Bar */}
-              <div className="flex min-w-[240px] items-center justify-center gap-2 rounded-full border border-white/10 bg-[#12141a] px-4 py-1.5 font-mono text-xs text-fg-muted">
-                <Globe size={12} className="text-emerald-400" />
-                <span>https://{project.displayUrl}</span>
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-white/10 bg-[#12141a] px-3 py-1.5 font-mono text-[11px] text-fg-muted sm:flex-initial sm:min-w-[240px] sm:px-4 sm:text-xs">
+                <Globe size={12} className="shrink-0 text-emerald-400" />
+                <span className="truncate">https://{project.displayUrl}</span>
               </div>
 
               <a
                 href={project.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="group/link inline-flex items-center gap-1.5 font-mono text-xs text-fg-muted hover:text-white"
+                className="group/link inline-flex shrink-0 items-center gap-1.5 font-mono text-xs text-fg-muted hover:text-white"
               >
-                <span>Visit Live</span>
+                <span className="hidden sm:inline">Visit Live</span>
                 <ExternalLink size={12} className="transition-transform group-hover/link:translate-x-0.5" />
               </a>
             </div>
 
             {/* Showcase Visual Canvas */}
-            <div className={`relative bg-gradient-to-br ${project.gradient} p-8 md:p-12 lg:p-16`}>
+            <div className={`relative bg-gradient-to-br ${project.gradient} p-5 sm:p-8 md:p-12 lg:p-16`}>
               <div className="max-w-2xl">
+                <BuildItem as="span" id="ws-cat" section="workscreens" order={21} type="stamp" className="inline-flex">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-3 py-1 font-mono text-xs text-emerald-400">
                   <Sparkles size={11} />
                   <span>{project.category}</span>
                 </span>
+                </BuildItem>
 
                 <h3 className="mt-4 font-sans text-2xl font-bold tracking-tight text-white md:text-3xl lg:text-4xl">
-                  {project.title}
+                  <BuildItem
+                    as="span"
+                    id="ws-project-title"
+                    section="workscreens"
+                    order={22}
+                    type="typewriter"
+                    content={project.title}
+                    className="block"
+                  />
                 </h3>
 
-                <p className="mt-2 font-mono text-xs text-emerald-400">
-                  {project.tagline}
-                </p>
+                <BuildItem as="p" id="ws-project-tagline" section="workscreens" order={23} type="typewriter" content={project.tagline} className="mt-2 font-mono text-xs text-emerald-400" />
 
-                <p className="mt-6 text-sm leading-relaxed text-fg-muted md:text-base">
+                <BuildItem as="p" id="ws-project-summary" section="workscreens" order={24} type="frame" className="mt-6 text-sm leading-relaxed text-fg-muted md:text-base">
                   {project.summary}
-                </p>
+                </BuildItem>
 
                 {/* Tech Pills */}
-                <div className="mt-8 flex flex-wrap gap-2">
+                <BuildItem id="ws-tech-pills" section="workscreens" order={25} type="stamp" className="mt-8 flex flex-wrap gap-2">
                   {project.tech.map((t) => (
                     <span
                       key={t}
@@ -210,9 +230,10 @@ export const WorkScreens: React.FC = () => {
                       {t}
                     </span>
                   ))}
-                </div>
+                </BuildItem>
 
                 <div className="mt-10">
+                  <BuildItem as="span" id="ws-cta" section="workscreens" order={26} type="stamp" className="inline-flex">
                   <a
                     href={project.url}
                     target="_blank"
@@ -222,11 +243,13 @@ export const WorkScreens: React.FC = () => {
                     <span>Launch Live Platform</span>
                     <ArrowUpRight size={14} />
                   </a>
+                  </BuildItem>
                 </div>
               </div>
             </div>
           </motion.div>
         </AnimatePresence>
+        </BuildItem>
       </Container>
     </section>
   );

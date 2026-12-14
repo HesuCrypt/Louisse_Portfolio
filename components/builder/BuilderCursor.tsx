@@ -3,40 +3,100 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FastForward, X } from 'lucide-react';
 import { useBuilder } from './DOMSequenceRegistry';
-import type { ToolKind } from './builderTypes';
+import type { CursorModel, CursorRole, ToolKind } from './builderTypes';
+
+const ROLE_META: Record<
+  CursorRole,
+  {
+    name: string;
+    fill: string;
+    stroke: string;
+    badgeBorder: string;
+    badgeBg: string;
+    badgeText: string;
+    sparkBg: string;
+    sparkGlow: string;
+    sparkPing: string;
+    caretBg: string;
+    caretGlow: string;
+    ringBorder: string;
+  }
+> = {
+  architect: {
+    name: 'Louisse // Architect',
+    fill: '#10B981',
+    stroke: '#022c22',
+    badgeBorder: 'border-emerald-400/50',
+    badgeBg: 'bg-[#05100c]/95',
+    badgeText: 'text-emerald-300',
+    sparkBg: 'bg-emerald-400',
+    sparkGlow: '0 0 15px #10B981',
+    sparkPing: 'bg-emerald-300',
+    caretBg: 'bg-emerald-300',
+    caretGlow: '0 0 10px #10B981',
+    ringBorder: 'border-emerald-400',
+  },
+  copywriter: {
+    name: 'AI // Copy',
+    fill: '#06B6D4',
+    stroke: '#083344',
+    badgeBorder: 'border-cyan-400/50',
+    badgeBg: 'bg-[#041014]/95',
+    badgeText: 'text-cyan-300',
+    sparkBg: 'bg-cyan-400',
+    sparkGlow: '0 0 15px #06B6D4',
+    sparkPing: 'bg-cyan-300',
+    caretBg: 'bg-cyan-300',
+    caretGlow: '0 0 10px #06B6D4',
+    ringBorder: 'border-cyan-400',
+  },
+  systems: {
+    name: 'AI // Systems',
+    fill: '#A78BFA',
+    stroke: '#2e1065',
+    badgeBorder: 'border-violet-400/50',
+    badgeBg: 'bg-[#0c0717]/95',
+    badgeText: 'text-violet-300',
+    sparkBg: 'bg-violet-400',
+    sparkGlow: '0 0 15px #A78BFA',
+    sparkPing: 'bg-violet-300',
+    caretBg: 'bg-violet-300',
+    caretGlow: '0 0 10px #A78BFA',
+    ringBorder: 'border-violet-400',
+  },
+};
 
 const TOOL_LABEL: Record<ToolKind, string> = {
-  idle: 'Louisse // Builder',
-  frame: '[ ⬚ Frame Tool ]',
-  type: '[ I Type Tool ]',
-  stamp: '[ ✦ Stamp Tool ]',
-  counter: '[ ⟳ Counter Tool ]',
-  path: '[ ⤹ Path Tool ]',
+  idle: 'Ready',
+  frame: '[ ⬚ Frame ]',
+  type: '[ I Type ]',
+  stamp: '[ ✦ Stamp ]',
+  counter: '[ ⟳ Counter ]',
+  path: '[ ⤹ Path ]',
 };
 
 const ACCENT = {
   emerald: { line: '#10B981', fill: 'rgba(16, 185, 129, 0.12)', glow: 'rgba(16, 185, 129, 0.55)' },
   cyan: { line: '#06B6D4', fill: 'rgba(6, 182, 212, 0.14)', glow: 'rgba(6, 182, 212, 0.6)' },
+  violet: { line: '#A78BFA', fill: 'rgba(167, 139, 250, 0.14)', glow: 'rgba(167, 139, 250, 0.6)' },
 } as const;
 
-/**
- * The autonomous collaborator pointer with responsive dual-mode presentation:
- * - Desktop (>= 768px): High-precision Figma-style SVG pointer arrow + tool tags.
- * - Mobile (< 768px): Sleek, glowing "AI Energy Spark" tracer dot (10px x 10px circular node
- *   with pulsing radial glow and stamp ping rings), hiding bulky tags to keep narrow screens clean.
- * - Clean finish: Permanently unmounts and leaves the viewport clean when assembly finishes
- *   (no lingering idle pill).
- */
-export const BuilderCursor: React.FC = () => {
-  const { mode, cursor, isBuilding, isFinished, skipAll } = useBuilder();
+interface SingleCursorLayerProps {
+  cursor: CursorModel;
+  role: CursorRole;
+  isMobile: boolean;
+  isFinished: boolean;
+  mode: 'cursor' | 'instant';
+}
 
-  const [isMobile, setIsMobile] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth < 768;
-    }
-    return false;
-  });
-
+const SingleCursorLayer: React.FC<SingleCursorLayerProps> = ({
+  cursor,
+  role,
+  isMobile,
+  isFinished,
+  mode,
+}) => {
+  const meta = ROLE_META[role];
   const groupRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLDivElement>(null);
   const sparkRef = useRef<HTMLDivElement>(null);
@@ -45,17 +105,6 @@ export const BuilderCursor: React.FC = () => {
   const badgeRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const frameSizeRef = useRef<HTMLSpanElement>(null);
-
-  // Responsive breakpoint listener
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const checkViewport = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkViewport();
-    window.addEventListener('resize', checkViewport, { passive: true });
-    return () => window.removeEventListener('resize', checkViewport);
-  }, []);
 
   useEffect(() => {
     if (mode !== 'cursor') return undefined;
@@ -78,17 +127,14 @@ export const BuilderCursor: React.FC = () => {
         group.style.transform = `translate3d(${(cursor.x - sx).toFixed(2)}px, ${(cursor.y - sy).toFixed(2)}px, 0)`;
       }
 
-      // Desktop arrow scaling
       if (arrowRef.current) {
         arrowRef.current.style.transform = cursor.down ? 'scale(0.85)' : 'scale(1)';
       }
 
-      // Mobile spark scaling & stamp ping animation
       if (sparkRef.current) {
         sparkRef.current.style.transform = cursor.down ? 'scale(1.3)' : 'scale(1)';
       }
 
-      // Mobile radial ping ring when stamping/clicking
       if (pingRingRef.current) {
         if (cursor.down && !wasDown) {
           pingRingRef.current.style.transition = 'none';
@@ -110,20 +156,19 @@ export const BuilderCursor: React.FC = () => {
         caretRef.current.style.height = `${Math.max(14, cursor.caretH)}px`;
       }
 
-      // Desktop badge text
       if (badgeRef.current && lastTool !== cursor.tool) {
         lastTool = cursor.tool;
-        badgeRef.current.textContent = TOOL_LABEL[cursor.tool];
+        badgeRef.current.textContent =
+          cursor.tool === 'idle' ? meta.name : `${meta.name} · ${TOOL_LABEL[cursor.tool]}`;
       }
 
-      // Frame selection box / animated border trace
       const frame = frameRef.current;
       if (frame) {
         const box = cursor.frame;
         if (!box || isFinished) {
           frame.style.display = 'none';
         } else {
-          const colors = ACCENT[box.accent];
+          const colors = ACCENT[box.accent] ?? ACCENT.emerald;
           const flash = box.phase === 'flash';
           frame.style.display = 'block';
           frame.style.transform = `translate3d(${(box.x - sx).toFixed(2)}px, ${(box.y - sy).toFixed(2)}px, 0)`;
@@ -138,7 +183,6 @@ export const BuilderCursor: React.FC = () => {
               : 'none';
 
           if (frameSizeRef.current) {
-            // Hide frame dimensions badge on mobile screens to prevent clutter
             frameSizeRef.current.style.display = isMobile ? 'none' : 'block';
             frameSizeRef.current.textContent = `${Math.round(box.w)} × ${Math.round(box.h)}`;
           }
@@ -150,87 +194,122 @@ export const BuilderCursor: React.FC = () => {
 
     frameId = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frameId);
-  }, [mode, cursor, isFinished, isMobile]);
-
-  if (mode !== 'cursor' || isFinished) return null;
+  }, [mode, cursor, isFinished, isMobile, meta.name]);
 
   return (
     <>
-      {/* Simulated layer: never intercepts user gestures */}
-      <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden" aria-hidden="true">
-        <div
-          ref={frameRef}
-          className="absolute top-0 left-0 hidden"
-          style={{ willChange: 'transform, width, height' }}
-        >
-          <span
-            ref={frameSizeRef}
-            className="absolute -top-6 left-0 rounded bg-black/90 px-1.5 py-0.5 font-mono text-[11px] whitespace-nowrap text-emerald-300"
-          />
-        </div>
+      <div
+        ref={frameRef}
+        className="absolute top-0 left-0 hidden"
+        style={{ willChange: 'transform, width, height' }}
+      >
+        <span
+          ref={frameSizeRef}
+          className={`absolute -top-6 left-0 rounded bg-black/90 px-1.5 py-0.5 font-mono text-[11px] whitespace-nowrap ${meta.badgeText}`}
+        />
+      </div>
 
-        <div
-          ref={groupRef}
-          className="absolute top-0 left-0"
-          style={{ opacity: 0, willChange: 'transform, opacity' }}
-        >
-          {/* Typewriter caret sits at leading edge of typed text */}
-          <span
-            ref={caretRef}
-            className="absolute top-0 left-[-1px] hidden w-[2px] animate-pulse rounded-full bg-emerald-300"
-            style={{ boxShadow: '0 0 10px #10B981' }}
-          />
+      <div
+        ref={groupRef}
+        data-cursor-role={role}
+        className="absolute top-0 left-0"
+        style={{ opacity: 0, willChange: 'transform, opacity' }}
+      >
+        <span
+          ref={caretRef}
+          className={`absolute top-0 left-[-1px] hidden w-[2px] animate-pulse rounded-full ${meta.caretBg}`}
+          style={{ boxShadow: meta.caretGlow }}
+        />
 
-          {isMobile ? (
-            /* =========================================================== */
-            /* MOBILE: AI Energy Spark Node (10px x 10px glowing dot)     */
-            /* =========================================================== */
-            <div className="relative -left-[5px] -top-[5px] h-[10px] w-[10px]">
-              {/* Radial ping ring for button stamps */}
-              <span
-                ref={pingRingRef}
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[18px] w-[18px] rounded-full border border-emerald-400 opacity-0"
-              />
-
-              {/* Core pulsing energy spark */}
-              <div
-                ref={sparkRef}
-                className="relative h-full w-full rounded-full bg-emerald-400 shadow-[0_0_15px_#10B981] transition-transform duration-75"
-              >
-                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-300 opacity-70" />
-                <span className="absolute inset-[2px] rounded-full bg-white opacity-90" />
-              </div>
+        {isMobile ? (
+          <div className="relative -left-[5px] -top-[5px] h-[10px] w-[10px]">
+            <span
+              ref={pingRingRef}
+              className={`pointer-events-none absolute left-1/2 top-1/2 h-[18px] w-[18px] rounded-full border ${meta.ringBorder} opacity-0`}
+            />
+            <div
+              ref={sparkRef}
+              className={`relative h-full w-full rounded-full ${meta.sparkBg} transition-transform duration-75`}
+              style={{ boxShadow: meta.sparkGlow }}
+            >
+              <span className={`absolute inset-0 animate-ping rounded-full ${meta.sparkPing} opacity-70`} />
+              <span className="absolute inset-[2px] rounded-full bg-white opacity-90" />
             </div>
-          ) : (
-            /* =========================================================== */
-            /* DESKTOP: High-precision SVG pointer arrow + tool tags      */
-            /* =========================================================== */
-            <>
-              <div
-                ref={arrowRef}
-                className="origin-top-left transition-transform duration-75"
-                style={{ filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.7))' }}
-              >
-                <svg width="22" height="26" viewBox="0 0 22 26" fill="none">
-                  <path
-                    d="M1.5 1.2 L1.5 19.4 L6.2 15.1 L9.4 22.6 L12.6 21.2 L9.5 13.9 L15.8 13.7 Z"
-                    fill="#10B981"
-                    stroke="#022c22"
-                    strokeWidth="1.4"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
+          </div>
+        ) : (
+          <>
+            <div
+              ref={arrowRef}
+              className="origin-top-left transition-transform duration-75"
+              style={{ filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.7))' }}
+            >
+              <svg width="22" height="26" viewBox="0 0 22 26" fill="none">
+                <path
+                  d="M1.5 1.2 L1.5 19.4 L6.2 15.1 L9.4 22.6 L12.6 21.2 L9.5 13.9 L15.8 13.7 Z"
+                  fill={meta.fill}
+                  stroke={meta.stroke}
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
 
-              <div
-                ref={badgeRef}
-                className="absolute top-5 left-4 rounded-md border border-emerald-400/50 bg-[#05100c]/95 px-2 py-1 font-mono text-[11px] leading-none whitespace-nowrap text-emerald-300 shadow-xl"
-              >
-                {TOOL_LABEL.idle}
-              </div>
-            </>
-          )}
-        </div>
+            <div
+              ref={badgeRef}
+              className={`absolute top-5 left-4 rounded-md border ${meta.badgeBorder} ${meta.badgeBg} px-2 py-1 font-mono text-[10px] leading-none whitespace-nowrap ${meta.badgeText} shadow-xl`}
+            >
+              {meta.name}
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+};
+
+/**
+ * 3-Cursor Multiplayer Builder Overlay:
+ * - Desktop (>= 768px): 3 Figma-style SVG pointers (Architect Emerald, Copywriter Cyan, Systems Violet)
+ * - Mobile (< 768px): 3 color-coded glowing AI Energy Sparks without bulky tags
+ * - Clean finish: Permanently unmounts all 3 pointers when assembly finishes.
+ */
+export const BuilderCursor: React.FC = () => {
+  const { mode, cursors, isBuilding, isFinished, skipAll } = useBuilder();
+
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 768;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const checkViewport = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkViewport();
+    window.addEventListener('resize', checkViewport, { passive: true });
+    return () => window.removeEventListener('resize', checkViewport);
+  }, []);
+
+  if (mode !== 'cursor' || isFinished) return null;
+
+  const roles: CursorRole[] = ['architect', 'copywriter', 'systems'];
+
+  return (
+    <>
+      <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden" aria-hidden="true">
+        {roles.map((role) => (
+          <SingleCursorLayer
+            key={role}
+            role={role}
+            cursor={cursors[role]}
+            isMobile={isMobile}
+            isFinished={isFinished}
+            mode={mode}
+          />
+        ))}
       </div>
 
       {/* Controls UI (pointer-events-auto) */}
@@ -240,7 +319,6 @@ export const BuilderCursor: React.FC = () => {
           style={{ top: 'calc(var(--topbar-h, 64px) + var(--strip-h, 0px) + 10px)' }}
         >
           {isMobile ? (
-            /* Mobile compact floating pill escape hatch */
             <button
               type="button"
               onClick={skipAll}
@@ -251,7 +329,6 @@ export const BuilderCursor: React.FC = () => {
               <X size={12} className="text-emerald-400" />
             </button>
           ) : (
-            /* Desktop controls: Skip Build */
             <button
               type="button"
               onClick={skipAll}

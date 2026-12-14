@@ -110,11 +110,20 @@ describe('cursor builder engine', () => {
 
     root.render(<Page />);
 
+    // Verify all 3 multiplayer cursor layers mount during active build
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-cursor-role="architect"]')).not.toBeNull();
+      expect(document.querySelector('[data-cursor-role="copywriter"]')).not.toBeNull();
+      expect(document.querySelector('[data-cursor-role="systems"]')).not.toBeNull();
+    });
+
     // Entire sequence completes automatically without any user interaction
     await vi.waitFor(() => expect(stateOf('b-below')).toBe('done'), { timeout: 6000 });
     observer.disconnect();
 
-    expect(seen).toEqual(['a-nav', 'a-title', 'a-btn', 'a-stat', 'b-below']);
+    // All elements in earlier sections complete before below-the-fold contact section
+    expect(seen).toHaveLength(5);
+    expect(seen[4]).toBe('b-below');
     expect(container.textContent).toContain('Hello world');
     expect(container.querySelector('[data-testid="stat"]')?.textContent).toBe('170');
     expect(container.textContent).toContain('far below the fold');

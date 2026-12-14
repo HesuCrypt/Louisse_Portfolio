@@ -1,24 +1,25 @@
 import {
   SECTION_ORDER,
+  createCursorModel,
   type BuildElement,
   type BuilderSection,
   type CursorModel,
+  type CursorRole,
 } from './builderTypes';
 import type { BuilderAudioApi } from '../../lib/builderAudio';
 
 /**
- * Framework-free autonomous build choreography with Inactivity Watchdog.
+ * Framework-free 3-cursor multiplayer autonomous build choreography.
  *
  * Guarantees:
- * - 1 single high-speed cursor (Desktop: SVG arrow + tool pill; Mobile: glowing AI Spark node).
- * - Anti-Freeze Dual-Trigger Race Condition:
- *     If the visitor touches/scrolls, pauses auto-scroll. As soon as the visitor stops touching/scrolling
- *     for 2.5s, the Inactivity Watchdog resolves automatically and resumes smooth camera glide to next section.
- *     If visitor manually scrolls element into view, it resumes instantly via IntersectionObserver.
- * - Non-blocking Reading Dwell Window (2.0s) between section boundaries.
- * - Smooth camera glide with deceleration settle.
+ * - 3 concurrent collaborator cursors (Desktop: SVG arrows + role badges; Mobile: color-coded AI Sparks):
+ *     * architect  (Emerald #10B981): frames & connectors
+ *     * copywriter (Cyan    #06B6D4): typewriter text & counters
+ *     * systems    (Violet  #A78BFA): stamps, pills & action buttons
+ * - Section-synchronized waves: all 3 cursors collaborate inside the same section without fighting over scroll.
+ * - Anti-Freeze Dual-Trigger Race Condition with 900ms Inactivity Watchdog.
  * - Robust resolveElementRef polling to eliminate silent skips.
- * - Clean completion: unmounts pointer permanently when assembly ends.
+ * - Clean completion: unmounts all 3 pointers permanently when assembly ends.
  */
 
 export interface CancelToken {
@@ -30,6 +31,7 @@ export interface EngineHooks {
   isDone(id: string): boolean;
   markDone(id: string): void;
   cursor: CursorModel;
+  cursors?: Record<CursorRole, CursorModel>;
   audio: BuilderAudioApi;
   onSection(section: BuilderSection): void;
   /** Multiplies every duration down. 1 = authored pace. */
@@ -470,7 +472,9 @@ async function stampGesture(token: CancelToken, h: EngineHooks, el: BuildElement
 async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
   const speed = h.speed ?? 1;
   const { cursor } = h;
-  const accent = el.accent ?? 'emerald';
+  const roleAccent =
+    cursor.role === 'copywriter' ? 'cyan' : cursor.role === 'systems' ? 'violet' : 'emerald';
+  const accent = el.accent ?? roleAccent;
   const corners = () => {
     const r = node.getBoundingClientRect();
     return { tl: toDoc(r.left, r.top), br: toDoc(r.right, r.bottom), w: r.width, h: r.height };
@@ -665,72 +669,154 @@ async function build(token: CancelToken, h: EngineHooks, el: BuildElement, node:
 /* Orchestrator                                                              */
 /* ------------------------------------------------------------------------ */
 
+function roleMatches(role: CursorRole, el: BuildElement): boolean {
+  switch (role) {
+    case 'architect':
+      return el.type === 'frame' || el.type === 'connector';
+    case 'copywriter':
+      return el.type === 'typewriter' || el.type === 'counter';
+    case 'systems':
+      return el.type === 'stamp';
+  }
+}
+
 /**
- * Walks every registered element in (section, order) sequence.
- *
- * User-First Auto-Scroll Tour with Inactivity Watchdog:
- * - Robust resolveElementRef polling to eliminate silent skips.
- * - Agile non-blocking micro-settle (200ms) between section boundaries.
- * - Anti-freeze dual-trigger race condition:
- *     Pauses on manual touch/scroll. Resumes automatically 900ms after user goes idle,
- *     or immediately if user manually scrolls the element into view.
- * - Triggers haptic feedback ticks on supported touch devices.
- * - Permanent clean exit when finished.
+ * Walks every registered element in section-synchronized waves using 3 concurrent
+ * collaborator cursors (architect, copywriter, systems).
  */
 export async function runBuild(token: CancelToken, h: EngineHooks): Promise<boolean> {
-  const { cursor } = h;
   const speed = h.speed ?? 1;
+  const cursors: Record<CursorRole, CursorModel> = h.cursors ?? {
+    architect: h.cursor,
+    copywriter: createCursorModel('copywriter'),
+    systems: createCursorModel('systems'),
+  };
 
-  if (cursor.x === 0 && cursor.y === 0) {
-    const startX = typeof window !== 'undefined' ? window.innerWidth * 0.5 : 500;
-    const start = toDoc(startX, 24);
-    cursor.x = start.x;
-    cursor.y = start.y;
+  const roles: CursorRole[] = ['architect', 'copywriter', 'systems'];
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1000;
+  const startXs: Record<CursorRole, number> = {
+    architect: vw * 0.35,
+    copywriter: vw * 0.5,
+    systems: vw * 0.65,
+  };
+
+  for (const role of roles) {
+    const c = cursors[role];
+    if (c.x === 0 && c.y === 0) {
+      const start = toDoc(startXs[role], 24);
+      c.x = start.x;
+      c.y = start.y;
+    }
+    c.visible = true;
+    c.tool = 'idle';
   }
-  cursor.visible = true;
-  cursor.tool = 'idle';
 
   await sleep(100 / speed);
 
   let currentSection: BuilderSection | null = null;
+  const claimedIds = new Set<string>();
 
   while (!token.cancelled) {
-    const next = h
+    const pending = h
       .getElements()
       .filter((e) => !h.isDone(e.id))
-      .sort(compareElements)[0];
-    if (!next) break;
+      .sort(compareElements);
+    if (pending.length === 0) break;
 
-    // Robust polling for the DOM node to eliminate hydration race conditions
-    const node = await resolveElementRef(token, next, 300 / speed);
-    if (token.cancelled) break;
-
-    if (!node || !node.isConnected) {
-      finish(next, h);
-      continue;
-    }
-
-    const isNewSection = currentSection !== null && next.sectionId !== currentSection;
-    if (next.sectionId !== currentSection) {
-      currentSection = next.sectionId;
+    const sectionId = pending[0].sectionId;
+    const isNewSection = currentSection !== null && sectionId !== currentSection;
+    if (sectionId !== currentSection) {
+      currentSection = sectionId;
       h.onSection(currentSection);
     }
 
-    // Anti-Freeze Watchdog section transition
-    await transitionToNextSection(token, node, isNewSection, speed);
+    // Resolve first anchor element in this section and coordinate scroll once for all 3 cursors
+    const anchorNode = await resolveElementRef(token, pending[0], 300 / speed);
     if (token.cancelled) break;
 
-    await build(token, h, next, node);
-    if (token.cancelled) break;
-    finish(next, h);
+    if (anchorNode && anchorNode.isConnected) {
+      await transitionToNextSection(token, anchorNode, isNewSection, speed);
+      if (token.cancelled) break;
+    }
+
+    const runWorker = async (role: CursorRole) => {
+      const workerHooks: EngineHooks = {
+        ...h,
+        cursor: cursors[role],
+      };
+
+      while (!token.cancelled) {
+        const remainingInSection = h
+          .getElements()
+          .filter((e) => e.sectionId === sectionId && !h.isDone(e.id))
+          .sort(compareElements);
+
+        if (remainingInSection.length === 0) break;
+
+        // Wait briefly if a top-level section frame (order <= 4) hasn't completed yet
+        const hasPendingParentFrame = remainingInSection.some(
+          (e) => e.type === 'frame' && e.order <= 4
+        );
+
+        const unclaimed = remainingInSection.filter((e) => !claimedIds.has(e.id));
+        if (unclaimed.length === 0) {
+          await sleep(16 / speed);
+          continue;
+        }
+
+        let target: BuildElement | undefined;
+        if (hasPendingParentFrame) {
+          // Only architect claims top-level frames first; other cursors hold until frame snaps
+          if (role === 'architect') {
+            target = unclaimed.find((e) => e.type === 'frame' && e.order <= 4);
+          }
+          if (!target) {
+            await sleep(20 / speed);
+            continue;
+          }
+        } else {
+          // Prefer elements matching this cursor's role; fall back to helping with any unclaimed element
+          target = unclaimed.find((e) => roleMatches(role, e)) ?? unclaimed[0];
+        }
+
+        if (!target) {
+          await sleep(16 / speed);
+          continue;
+        }
+
+        claimedIds.add(target.id);
+        try {
+          const node = await resolveElementRef(token, target, 300 / speed);
+          if (token.cancelled) break;
+
+          if (!node || !node.isConnected) {
+            finish(target, workerHooks);
+            continue;
+          }
+
+          await build(token, workerHooks, target, node);
+          if (token.cancelled) break;
+          finish(target, workerHooks);
+        } finally {
+          claimedIds.delete(target.id);
+        }
+      }
+
+      cursors[role].tool = 'idle';
+    };
+
+    await Promise.all(roles.map((role) => runWorker(role)));
   }
 
   if (token.cancelled) return false;
 
-  // Clean exit: fade out and hide pointer permanently
-  cursor.visible = false;
-  cursor.frame = null;
-  cursor.caret = false;
-  cursor.down = false;
+  // Clean exit: fade out and hide all 3 pointers permanently
+  for (const role of roles) {
+    const c = cursors[role];
+    c.visible = false;
+    c.frame = null;
+    c.caret = false;
+    c.down = false;
+  }
   return !token.cancelled;
 }

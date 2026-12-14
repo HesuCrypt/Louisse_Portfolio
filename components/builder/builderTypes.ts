@@ -2,6 +2,8 @@ import type { RefObject } from 'react';
 
 export type BuildType = 'frame' | 'typewriter' | 'stamp' | 'counter' | 'connector';
 
+export type CursorRole = 'architect' | 'copywriter' | 'systems';
+
 export type BuilderSection =
   | 'nav'
   | 'hero'
@@ -9,6 +11,7 @@ export type BuilderSection =
   | 'about'
   | 'profile'
   | 'experience'
+  | 'workscreens'
   | 'work'
   | 'projects'
   | 'capabilities'
@@ -17,7 +20,7 @@ export type BuilderSection =
   | 'completed';
 
 /**
- * cursor  - desktop & mobile: the autonomous cursor / AI spark tracer builds the page.
+ * cursor  - desktop & mobile: the autonomous cursors / AI spark tracers build the page.
  * instant - returning visitor, skipped, reduced-motion, or non-home route.
  */
 export type BuilderMode = 'cursor' | 'instant';
@@ -25,7 +28,7 @@ export type BuilderMode = 'cursor' | 'instant';
 export type ToolKind = 'idle' | 'frame' | 'type' | 'stamp' | 'counter' | 'path';
 
 /** Order the engine walks sections. Matches the on-page order of the home route:
- * Nav -> Hero -> Stats -> Profile (About) -> Experience -> Work / Projects -> Capabilities -> Referral/Estimator -> Contact
+ * Nav -> Hero -> Stats -> Profile (About) -> Experience -> WorkScreens -> Work / Projects -> Capabilities -> Referral/Estimator -> Contact
  */
 export const SECTION_ORDER: BuilderSection[] = [
   'nav',
@@ -34,6 +37,7 @@ export const SECTION_ORDER: BuilderSection[] = [
   'about',
   'profile',
   'experience',
+  'workscreens',
   'work',
   'projects',
   'capabilities',
@@ -76,7 +80,7 @@ export interface FrameBox {
   w: number;
   h: number;
   phase: 'drag' | 'flash';
-  accent: 'emerald' | 'cyan';
+  accent: 'emerald' | 'cyan' | 'violet';
 }
 
 /**
@@ -85,6 +89,7 @@ export interface FrameBox {
  * the page never re-renders the page.
  */
 export interface CursorModel {
+  role: CursorRole;
   /** Document coordinates, so the cursor stays glued to its element on scroll. */
   x: number;
   y: number;
@@ -98,8 +103,9 @@ export interface CursorModel {
   userActiveUntil: number;
 }
 
-export function createCursorModel(): CursorModel {
+export function createCursorModel(role: CursorRole = 'architect'): CursorModel {
   return {
+    role,
     x: 0,
     y: 0,
     down: false,
@@ -109,5 +115,13 @@ export function createCursorModel(): CursorModel {
     frame: null,
     visible: false,
     userActiveUntil: 0,
+  };
+}
+
+export function createCursors(): Record<CursorRole, CursorModel> {
+  return {
+    architect: createCursorModel('architect'),
+    copywriter: createCursorModel('copywriter'),
+    systems: createCursorModel('systems'),
   };
 }

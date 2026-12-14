@@ -18,11 +18,12 @@ import {
 import {
   BUILT_STORAGE_KEY,
   SECTION_ORDER,
-  createCursorModel,
+  createCursors,
   type BuildElement,
   type BuilderMode,
   type BuilderSection,
   type CursorModel,
+  type CursorRole,
 } from './builderTypes';
 
 export type { BuildElement, BuilderMode, BuilderSection, BuildType } from './builderTypes';
@@ -48,6 +49,7 @@ export interface BuilderContextValue {
   completedIds: ReadonlySet<string>;
   registeredElements: ReadonlyMap<string, BuildElement>;
   cursor: CursorModel;
+  cursors: Record<CursorRole, CursorModel>;
   register: (element: BuildElement) => void;
   registerItem: (element: BuildElement) => void;
   unregister: (id: string) => void;
@@ -61,7 +63,8 @@ export interface BuilderContextValue {
   toggleMute: () => void;
 }
 
-const inertCursor = createCursorModel();
+const inertCursors = createCursors();
+const inertCursor = inertCursors.architect;
 
 function sortQueue(items: Iterable<BuildElement>): BuildElement[] {
   return Array.from(items).sort((a, b) => {
@@ -88,6 +91,7 @@ const defaultValue: BuilderContextValue = {
   completedIds: new Set(),
   registeredElements: new Map(),
   cursor: inertCursor,
+  cursors: inertCursors,
   register: () => undefined,
   registerItem: () => undefined,
   unregister: () => undefined,
@@ -158,7 +162,8 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
 
   const registry = useRef(new Map<string, BuildElement>());
   const completed = useRef(new Set<string>());
-  const cursor = useRef<CursorModel>(createCursorModel()).current;
+  const cursors = useRef<Record<CursorRole, CursorModel>>(createCursors()).current;
+  const cursor = cursors.architect;
   const token = useRef<CancelToken>({ cancelled: true });
   const modeRef = useRef(mode);
   const finishedRef = useRef(false);
@@ -214,10 +219,12 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
       element.onProgress?.(1);
       element.onComplete?.();
     });
-    cursor.visible = false;
-    cursor.frame = null;
-    cursor.caret = false;
-    cursor.down = false;
+    (Object.values(cursors) as CursorModel[]).forEach((c) => {
+      c.visible = false;
+      c.frame = null;
+      c.caret = false;
+      c.down = false;
+    });
     writeBuilt(true);
     finishedRef.current = false;
     setCompletedSnapshot(new Set(completed.current));
@@ -227,7 +234,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     setIsBuilding(false);
     setIsFinished(false);
     setActiveSection('completed');
-  }, [cursor]);
+  }, [cursors]);
 
   /* ----------------------------- replay ------------------------------- */
 
@@ -236,8 +243,10 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     writeBuilt(false);
     completed.current.clear();
     finishedRef.current = false;
-    cursor.visible = false;
-    cursor.frame = null;
+    (Object.values(cursors) as CursorModel[]).forEach((c) => {
+      c.visible = false;
+      c.frame = null;
+    });
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -301,6 +310,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
         }
       },
       cursor,
+      cursors,
       audio: builderAudio,
       speed,
       onSection: (section) => {
@@ -318,22 +328,27 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
 
     return () => {
       mine.cancelled = true;
-      cursor.visible = false;
-      cursor.frame = null;
-      cursor.caret = false;
-      cursor.down = false;
+      (Object.values(cursors) as CursorModel[]).forEach((c) => {
+        c.visible = false;
+        c.frame = null;
+        c.caret = false;
+        c.down = false;
+      });
     };
-  }, [mode, epoch, cursor, speed]);
+  }, [mode, epoch, cursor, cursors, speed]);
 
   /* -------------------- Active Gesture & Watchdog Listeners ----------- */
 
   useEffect(() => {
     if (mode !== 'cursor') return undefined;
     const cleanup = initScrollWatchdog(() => {
-      cursor.userActiveUntil = performance.now() + 2000;
+      const until = performance.now() + 2000;
+      (Object.values(cursors) as CursorModel[]).forEach((c) => {
+        c.userActiveUntil = until;
+      });
     });
     return cleanup;
-  }, [mode, cursor]);
+  }, [mode, cursors]);
 
   /* -------------------- ESC to skip, mouse movement ------------------- */
 
@@ -349,11 +364,14 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
   useEffect(() => {
     if (mode !== 'cursor') return undefined;
     const onMove = () => {
-      cursor.userActiveUntil = performance.now() + 1400;
+      const until = performance.now() + 1400;
+      (Object.values(cursors) as CursorModel[]).forEach((c) => {
+        c.userActiveUntil = until;
+      });
     };
     window.addEventListener('mousemove', onMove, { passive: true });
     return () => window.removeEventListener('mousemove', onMove);
-  }, [mode, cursor]);
+  }, [mode, cursors]);
 
   const value = useMemo<BuilderContextValue>(
     () => ({
@@ -370,6 +388,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
       completedIds: completedSnapshot,
       registeredElements: registry.current,
       cursor,
+      cursors,
       register,
       registerItem: register,
       unregister,

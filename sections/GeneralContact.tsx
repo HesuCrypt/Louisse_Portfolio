@@ -19,6 +19,7 @@ import { SectionHeader } from '../ui/SectionHeader';
 import { Body } from '../ui/Text';
 import { sectionMeta } from '../data/sections';
 import { ContactSteps } from '../ui/ContactSteps';
+import { BuildItem } from '../components/builder/BuildItem';
 
 const inquiryOptions = [
   'Job Opportunity',
@@ -177,21 +178,30 @@ export const GeneralContact: React.FC = () => {
             index={sectionIndex}
             label={sectionLabel}
             title="Let's work together"
+            build={{ id: 'contact-hdr', section: 'contact', order: 0 }}
             meta="Response under 24h"
           />
 
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             {/* Left: intro + direct channels */}
             <motion.div variants={itemVariants} className="lg:col-span-4">
-              <Body className="text-base md:text-[1.0625rem]">
-                Available for engineering roles, contract projects, and freelance engagements.
-                Direct communication, fast turnaround.
-              </Body>
+              <BuildItem id="contact-intro" section="contact" order={0.2} type="frame">
+                <Body className="text-base md:text-[1.0625rem]">
+                  Available for engineering roles, contract projects, and freelance engagements.
+                  Direct communication, fast turnaround.
+                </Body>
+              </BuildItem>
 
               <div className="mt-8 border-t border-line">
-                {socials.map((social) => (
-                  <a
+                {socials.map((social, idx) => (
+                  <BuildItem
                     key={social.name}
+                    id={`contact-social-${idx}`}
+                    section="contact"
+                    order={0.3 + idx * 0.05}
+                    type="stamp"
+                  >
+                  <a
                     href={social.url}
                     target={social.url.startsWith('mailto') ? undefined : '_blank'}
                     rel={social.url.startsWith('mailto') ? undefined : 'noreferrer'}
@@ -207,10 +217,11 @@ export const GeneralContact: React.FC = () => {
                       {social.label}
                     </span>
                   </a>
+                  </BuildItem>
                 ))}
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-px border border-line bg-line">
+              <BuildItem id="contact-legal-box" section="contact" order={0.7} type="frame" className="mt-8 grid grid-cols-1 gap-px border border-line bg-line">
                 <div id="privacy" className="bg-ink p-5">
                   <span className="font-mono text-2xs tracking-label text-fg-dim uppercase">
                     Privacy Policy
@@ -227,7 +238,7 @@ export const GeneralContact: React.FC = () => {
                     Scope, timeline, and deliverables are confirmed before any paid project work begins.
                   </p>
                 </div>
-              </div>
+              </BuildItem>
             </motion.div>
 
             {/* Right: form */}

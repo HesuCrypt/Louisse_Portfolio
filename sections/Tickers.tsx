@@ -1,6 +1,6 @@
 import React from 'react';
 import { Marquee } from '../ui/Marquee';
-import { Reveal } from '../ui/Reveal';
+import { BuildItem } from '../components/builder/BuildItem';
 
 /** Tools and platforms, scrolling past immediately after the hero. */
 const stack = [
@@ -36,14 +36,14 @@ const disciplines = [
 
 /** Sits under the hero: instantly communicates the working stack. */
 export const StackTicker: React.FC = () => (
-  <Reveal>
+  <BuildItem id="stats-stack-ticker" section="stats" order={50} type="frame">
     <Marquee items={stack} speed={68} />
-  </Reveal>
+  </BuildItem>
 );
 
 /** Sits above the contact block: a last summary of what is on offer. */
 export const ProjectTicker: React.FC = () => (
-  <Reveal>
+  <BuildItem id="ref-project-ticker" section="referral" order={50} type="frame">
     <Marquee items={disciplines} speed={60} reverse />
-  </Reveal>
+  </BuildItem>
 );
