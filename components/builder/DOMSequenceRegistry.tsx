@@ -17,6 +17,7 @@ import {
 } from './builderEngine';
 import {
   BUILT_STORAGE_KEY,
+  CURSOR_ROLES,
   SECTION_ORDER,
   createCursors,
   type BuildElement,
@@ -179,14 +180,11 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
       element.onStart?.();
       element.onProgress?.(1);
       element.onComplete?.();
-      setCompletedSnapshot(new Set(completed.current));
     }
-    setQueueSnapshot(sortQueue(registry.current.values()));
   }, []);
 
   const unregister = useCallback((id: string) => {
     registry.current.delete(id);
-    setQueueSnapshot(sortQueue(registry.current.values()));
   }, []);
 
   const markComplete = useCallback((id: string) => {
@@ -194,10 +192,6 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     const el = registry.current.get(id);
     el?.onProgress?.(1);
     el?.onComplete?.();
-    setCompletedSnapshot(new Set(completed.current));
-    const sorted = sortQueue(registry.current.values());
-    const nextIdx = sorted.findIndex((item) => !completed.current.has(item.id));
-    setCurrentStepIndex(nextIdx === -1 ? sorted.length : nextIdx);
   }, []);
 
   const isCompleted = useCallback((id: string) => completed.current.has(id), []);
@@ -219,7 +213,8 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
       element.onProgress?.(1);
       element.onComplete?.();
     });
-    (Object.values(cursors) as CursorModel[]).forEach((c) => {
+    CURSOR_ROLES.forEach((role) => {
+      const c = cursors[role];
       c.visible = false;
       c.frame = null;
       c.caret = false;
@@ -227,6 +222,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     });
     writeBuilt(true);
     finishedRef.current = false;
+    setQueueSnapshot(sortQueue(registry.current.values()));
     setCompletedSnapshot(new Set(completed.current));
     setCurrentStepIndex(registry.current.size);
     setMode('instant');
@@ -243,13 +239,17 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     writeBuilt(false);
     completed.current.clear();
     finishedRef.current = false;
-    (Object.values(cursors) as CursorModel[]).forEach((c) => {
+    CURSOR_ROLES.forEach((role) => {
+      const c = cursors[role];
       c.visible = false;
       c.frame = null;
+      c.caret = false;
+      c.down = false;
     });
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
+    setQueueSnapshot([]);
     setCompletedSnapshot(new Set());
     setCurrentStepIndex(0);
     setHasSkipped(false);
@@ -257,7 +257,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     setActiveSection('hero');
     setMode('cursor');
     setEpoch((value) => value + 1);
-  }, [cursor]);
+  }, [cursors]);
 
   /* --------------- route enable/disable (home route only) ------------- */
 
@@ -302,12 +302,6 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
       isDone: (id) => completed.current.has(id),
       markDone: (id) => {
         completed.current.add(id);
-        if (!mine.cancelled) {
-          setCompletedSnapshot(new Set(completed.current));
-          const sorted = sortQueue(registry.current.values());
-          const nextIdx = sorted.findIndex((item) => !completed.current.has(item.id));
-          setCurrentStepIndex(nextIdx === -1 ? sorted.length : nextIdx);
-        }
       },
       cursor,
       cursors,
@@ -320,6 +314,10 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
       if (!built || mine.cancelled) return;
       finishedRef.current = true;
       writeBuilt(true);
+      const sorted = sortQueue(registry.current.values());
+      setQueueSnapshot(sorted);
+      setCompletedSnapshot(new Set(completed.current));
+      setCurrentStepIndex(sorted.length);
       setHasSkipped(true);
       setIsBuilding(false);
       setIsFinished(true);
@@ -328,7 +326,8 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
 
     return () => {
       mine.cancelled = true;
-      (Object.values(cursors) as CursorModel[]).forEach((c) => {
+      CURSOR_ROLES.forEach((role) => {
+        const c = cursors[role];
         c.visible = false;
         c.frame = null;
         c.caret = false;
@@ -343,8 +342,8 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     if (mode !== 'cursor') return undefined;
     const cleanup = initScrollWatchdog(() => {
       const until = performance.now() + 2000;
-      (Object.values(cursors) as CursorModel[]).forEach((c) => {
-        c.userActiveUntil = until;
+      CURSOR_ROLES.forEach((role) => {
+        cursors[role].userActiveUntil = until;
       });
     });
     return cleanup;
@@ -365,8 +364,8 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     if (mode !== 'cursor') return undefined;
     const onMove = () => {
       const until = performance.now() + 1400;
-      (Object.values(cursors) as CursorModel[]).forEach((c) => {
-        c.userActiveUntil = until;
+      CURSOR_ROLES.forEach((role) => {
+        cursors[role].userActiveUntil = until;
       });
     };
     window.addEventListener('mousemove', onMove, { passive: true });

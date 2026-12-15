@@ -2,7 +2,15 @@ import type { RefObject } from 'react';
 
 export type BuildType = 'frame' | 'typewriter' | 'stamp' | 'counter' | 'connector';
 
-export type CursorRole = 'architect' | 'copywriter' | 'systems';
+export type CursorRole = 'architect' | 'copywriter' | 'systems' | 'metrics' | 'polish';
+
+export const CURSOR_ROLES: readonly CursorRole[] = [
+  'architect',
+  'copywriter',
+  'systems',
+  'metrics',
+  'polish',
+] as const;
 
 export type BuilderSection =
   | 'nav'
@@ -20,12 +28,14 @@ export type BuilderSection =
   | 'completed';
 
 /**
- * cursor  - desktop & mobile: the autonomous cursors / AI spark tracers build the page.
+ * cursor  - desktop & mobile: the 5-agent swarm cursors / AI spark tracers build the page.
  * instant - returning visitor, skipped, reduced-motion, or non-home route.
  */
 export type BuilderMode = 'cursor' | 'instant';
 
 export type ToolKind = 'idle' | 'frame' | 'type' | 'stamp' | 'counter' | 'path';
+
+export type AccentKind = 'emerald' | 'cyan' | 'violet' | 'amber' | 'sky';
 
 /** Order the engine walks sections. Matches the on-page order of the home route:
  * Nav -> Hero -> Stats -> Profile (About) -> Experience -> WorkScreens -> Work / Projects -> Capabilities -> Referral/Estimator -> Contact
@@ -66,7 +76,7 @@ export interface BuildElement {
   /** Counter blips to fire while the number rolls. */
   ticks?: number;
   /** Frame flash colour. */
-  accent?: 'emerald' | 'cyan';
+  accent?: AccentKind;
   getCaret?: () => CaretPoint | null;
   onStart?: () => void;
   onProgress?: (progress: number) => void;
@@ -80,13 +90,13 @@ export interface FrameBox {
   w: number;
   h: number;
   phase: 'drag' | 'flash';
-  accent: 'emerald' | 'cyan' | 'violet';
+  accent: AccentKind;
 }
 
 /**
  * Mutable cursor model. Deliberately NOT React state: the engine writes it
- * every animation frame and BuilderCursor paints it imperatively, so building
- * the page never re-renders the page.
+ * every animation frame and BuilderCursor paints all 5 cursors in a single
+ * unified RAF batch so building the page never re-renders the page.
  */
 export interface CursorModel {
   role: CursorRole;
@@ -123,5 +133,7 @@ export function createCursors(): Record<CursorRole, CursorModel> {
     architect: createCursorModel('architect'),
     copywriter: createCursorModel('copywriter'),
     systems: createCursorModel('systems'),
+    metrics: createCursorModel('metrics'),
+    polish: createCursorModel('polish'),
   };
 }

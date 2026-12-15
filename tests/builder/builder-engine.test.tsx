@@ -110,11 +110,13 @@ describe('cursor builder engine', () => {
 
     root.render(<Page />);
 
-    // Verify all 3 multiplayer cursor layers mount during active build
+    // Verify all 5 swarm cursor layers mount during active build
     await vi.waitFor(() => {
       expect(document.querySelector('[data-cursor-role="architect"]')).not.toBeNull();
       expect(document.querySelector('[data-cursor-role="copywriter"]')).not.toBeNull();
       expect(document.querySelector('[data-cursor-role="systems"]')).not.toBeNull();
+      expect(document.querySelector('[data-cursor-role="metrics"]')).not.toBeNull();
+      expect(document.querySelector('[data-cursor-role="polish"]')).not.toBeNull();
     });
 
     // Entire sequence completes automatically without any user interaction

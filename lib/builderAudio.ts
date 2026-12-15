@@ -28,6 +28,10 @@ class BuilderAudio implements BuilderAudioApi {
   private noise: AudioBuffer | null = null;
   private unlocked = false;
   private lastKeyAt = 0;
+  private lastSnapAt = 0;
+  private lastPopAt = 0;
+  private lastBlipAt = 0;
+  private lastWhooshAt = 0;
   private listeners = new Set<MuteListener>();
 
   constructor() {
@@ -182,6 +186,8 @@ class BuilderAudio implements BuilderAudioApi {
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    if (now - this.lastSnapAt < 0.045) return;
+    this.lastSnapAt = now;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(900, now);
@@ -204,6 +210,8 @@ class BuilderAudio implements BuilderAudioApi {
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    if (now - this.lastPopAt < 0.04) return;
+    this.lastPopAt = now;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(180, now);
@@ -226,6 +234,8 @@ class BuilderAudio implements BuilderAudioApi {
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    if (now - this.lastBlipAt < 0.025) return;
+    this.lastBlipAt = now;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.value = 1200;
@@ -247,6 +257,8 @@ class BuilderAudio implements BuilderAudioApi {
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    if (now - this.lastWhooshAt < 0.25) return;
+    this.lastWhooshAt = now;
     const duration = Math.min(0.8, Math.max(0.2, durationMs / 1000));
 
     const source = ctx.createBufferSource();

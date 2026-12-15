@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useBuilder } from './DOMSequenceRegistry';
-import type { BuildElement, BuilderSection, BuildType, CaretPoint } from './builderTypes';
+import type { AccentKind, BuildElement, BuilderSection, BuildType, CaretPoint } from './builderTypes';
 
 type Phase = 'hidden' | 'building' | 'done';
 
@@ -30,7 +30,7 @@ export interface BuildItemProps {
   /** Counter: how many blips to fire while rolling. */
   ticks?: number;
   /** Frame: flash colour on release. */
-  accent?: 'emerald' | 'cyan';
+  accent?: AccentKind;
   /** Frame: how its content appears once the drag is released. */
   reveal?: 'fade' | 'iris';
   /** CSS transform-origin for the stamp pop. */
@@ -71,7 +71,7 @@ export function formatCounterTarget(targetValue: number | string | undefined, pr
  * display:none), so `getBoundingClientRect()` is accurate before the element
  * exists visually and the page never shifts when it appears.
  */
-export const BuildItem: React.FC<BuildItemProps> = ({
+export const BuildItem: React.FC<BuildItemProps> = React.memo(({
   id,
   section,
   order,
@@ -93,6 +93,7 @@ export const BuildItem: React.FC<BuildItemProps> = ({
   const resolvedText = textContent ?? content;
   const rootRef = useRef<HTMLElement | null>(null);
   const typedRef = useRef<HTMLSpanElement | null>(null);
+  const horizontalRef = useRef(false);
   const contentRef = useRef(resolvedText);
   contentRef.current = resolvedText;
 
@@ -124,6 +125,16 @@ export const BuildItem: React.FC<BuildItemProps> = ({
   }, []);
 
   useEffect(() => {
+    const updateOrientation = () => {
+      const box = rootRef.current?.getBoundingClientRect();
+      if (box) {
+        horizontalRef.current = box.width >= box.height;
+      }
+    };
+    if (type === 'connector') {
+      updateOrientation();
+    }
+
     const element: BuildElement = {
       id,
       sectionId: section,
@@ -139,7 +150,10 @@ export const BuildItem: React.FC<BuildItemProps> = ({
       ticks,
       accent,
       getCaret,
-      onStart: () => setPhase((current) => (current === 'done' ? current : 'building')),
+      onStart: () => {
+        if (type === 'connector') updateOrientation();
+        setPhase((current) => (current === 'done' ? current : 'building'));
+      },
       onProgress: (value) => setProgress(value),
       onComplete: () => {
         setProgress(1);
@@ -189,8 +203,7 @@ export const BuildItem: React.FC<BuildItemProps> = ({
 
   /* ---------------------------- connector ---------------------------------- */
   if (type === 'connector') {
-    const box = rootRef.current?.getBoundingClientRect();
-    const horizontal = box ? box.width >= box.height : false;
+    const horizontal = horizontalRef.current;
     const remaining = `${(1 - p) * 100}%`;
     return (
       <MotionTag
@@ -246,7 +259,7 @@ export const BuildItem: React.FC<BuildItemProps> = ({
       {body}
     </MotionTag>
   );
-};
+});
 
 /** Splits `text` (which starts at global index `offset`) around the accent boundary. */
 function renderRuns(
