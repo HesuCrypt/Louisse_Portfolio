@@ -355,13 +355,13 @@ async function transitionToNextSection(
 ): Promise<void> {
   if (token.cancelled || typeof window === 'undefined') return;
 
-  // Snappy breath between sections
+  // Deliberate breath between sections
   if (isNewSection) {
-    const readingBufferMs = 220 / speed;
+    const readingBufferMs = 500 / speed;
     const startDwell = now();
     while (!token.cancelled && now() - startDwell < readingBufferMs) {
       await waitUntilTabVisible(token);
-      await sleep(20);
+      await sleep(25);
     }
   }
 
@@ -399,7 +399,7 @@ async function transitionToNextSection(
 /* ------------------------------------------------------------------------ */
 
 function moveDuration(distance: number, speed: number): number {
-  return clamp(95 + distance * 0.2, 95, 320) / speed;
+  return clamp(180 + distance * 0.35, 180, 620) / speed;
 }
 
 function glide(
@@ -499,12 +499,12 @@ async function stampGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   if (token.cancelled) return;
 
   h.cursor.down = true;
-  await sleep(35 / speed);
+  await sleep(60 / speed);
   triggerHaptic(25); // Stamp micro-vibration
   h.audio.playStampPop();
   reveal(el);
   h.cursor.down = false;
-  await sleep(40 / speed);
+  await sleep(85 / speed);
 }
 
 const ROLE_ACCENT: Record<CursorRole, AccentKind> = {
@@ -537,7 +537,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   await sleep(25 / speed);
 
   const diagonal = Math.hypot(box.w, box.h);
-  const dragMs = clamp(160 + diagonal * 0.17, 200, 380) / speed;
+  const dragMs = clamp(300 + diagonal * 0.3, 360, 720) / speed;
   await run(token, dragMs, (p) => {
     const e = easeInOut(p);
     cursor.x = box.tl.x + dx * e;
@@ -566,7 +566,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   triggerHaptic(15); // Frame snap micro-vibration
   h.audio.playFrameSnap();
   reveal(el);
-  await sleep(45 / speed);
+  await sleep(110 / speed);
   cursor.frame = null;
 }
 
@@ -600,7 +600,7 @@ async function typewriterGesture(
   cursor.caret = true;
   reveal(el);
 
-  const total = clamp(text.length * 14, 150, 560) / speed;
+  const total = clamp(text.length * 26, 300, 1150) / speed;
   let typed = 0;
   await run(token, total, (p) => {
     const chars = Math.round(p * text.length);
@@ -619,7 +619,7 @@ async function typewriterGesture(
   });
 
   cursor.caret = false;
-  await sleep(28 / speed);
+  await sleep(65 / speed);
 }
 
 async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
@@ -639,7 +639,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
 
   const ticks = Math.max(1, el.ticks ?? 24);
   let lastTick = 0;
-  await run(token, 520 / speed, (p) => {
+  await run(token, 900 / speed, (p) => {
     const eased = easeOut(p);
     const tick = Math.floor(eased * ticks);
     if (tick !== lastTick) {
@@ -650,7 +650,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
     }
   });
   el.onProgress?.(1);
-  await sleep(30 / speed);
+  await sleep(70 / speed);
 }
 
 async function connectorGesture(
@@ -683,7 +683,7 @@ async function connectorGesture(
   reveal(el);
 
   let lastBlip = 0;
-  await run(token, clamp(cached.length * 0.5, 180, 500) / speed, (p) => {
+  await run(token, clamp(cached.length * 0.85, 340, 950) / speed, (p) => {
     const e = easeInOut(p);
     cursor.x = cached.a.x + dx * e;
     cursor.y = cached.a.y + dy * e;
