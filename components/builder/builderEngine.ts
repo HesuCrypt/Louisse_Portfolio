@@ -349,12 +349,13 @@ async function transitionToNextSection(
 ): Promise<void> {
   if (token.cancelled || typeof window === 'undefined') return;
 
-  // Agile micro-pause between sections to let layout settle smoothly
+  // Deliberate breath between sections so visitors can register each completed block
   if (isNewSection) {
-    const readingBufferMs = 200 / speed;
+    const readingBufferMs = 450 / speed;
     const startDwell = now();
     while (!token.cancelled && now() - startDwell < readingBufferMs) {
-      await sleep(20);
+      await waitUntilTabVisible(token);
+      await sleep(25);
     }
   }
 
@@ -392,7 +393,7 @@ async function transitionToNextSection(
 /* ------------------------------------------------------------------------ */
 
 function moveDuration(distance: number, speed: number): number {
-  return clamp(90 + distance * 0.22, 90, 380) / speed;
+  return clamp(160 + distance * 0.32, 160, 560) / speed;
 }
 
 function glide(
@@ -486,12 +487,12 @@ async function stampGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   if (token.cancelled) return;
 
   h.cursor.down = true;
-  await sleep(35 / speed);
+  await sleep(55 / speed);
   triggerHaptic(25); // Stamp micro-vibration
   h.audio.playStampPop();
   reveal(el);
   h.cursor.down = false;
-  await sleep(35 / speed);
+  await sleep(75 / speed);
 }
 
 async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
@@ -515,7 +516,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   await sleep(25 / speed);
 
   const diagonal = Math.hypot(start.w, start.h);
-  const dragMs = clamp(180 + diagonal * 0.2, 220, 440) / speed;
+  const dragMs = clamp(280 + diagonal * 0.28, 340, 680) / speed;
   await run(token, dragMs, (p) => {
     const c = corners();
     const e = easeInOut(p);
@@ -546,7 +547,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   triggerHaptic(15); // Frame snap micro-vibration
   h.audio.playFrameSnap();
   reveal(el);
-  await sleep(35 / speed);
+  await sleep(100 / speed);
   cursor.frame = null;
 }
 
@@ -580,7 +581,7 @@ async function typewriterGesture(
   cursor.caret = true;
   reveal(el);
 
-  const total = clamp(text.length * 15, 160, 650) / speed;
+  const total = clamp(text.length * 24, 280, 1100) / speed;
   let typed = 0;
   await run(token, total, (p) => {
     const chars = Math.round(p * text.length);
@@ -598,7 +599,7 @@ async function typewriterGesture(
   });
 
   cursor.caret = false;
-  await sleep(25 / speed);
+  await sleep(55 / speed);
 }
 
 async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
@@ -618,7 +619,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
 
   const ticks = Math.max(1, el.ticks ?? 24);
   let lastTick = 0;
-  await run(token, 600 / speed, (p) => {
+  await run(token, 850 / speed, (p) => {
     const eased = easeOut(p);
     el.onProgress?.(eased);
     const tick = Math.floor(eased * ticks);
@@ -628,7 +629,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
       triggerHaptic(5);
     }
   });
-  await sleep(30 / speed);
+  await sleep(60 / speed);
 }
 
 async function connectorGesture(
@@ -807,9 +808,14 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
           (e) => e.type === 'frame' && e.order <= 4
         );
 
-        const unclaimed = remainingInSection.filter((e) => !claimedIds.has(e.id));
+        // Band-lock all 3 cursors to the current card/row (within 8 order units of the earliest pending item)
+        // so they never scatter across different cards simultaneously.
+        const bandLimit = remainingInSection[0].order + 8;
+        const unclaimed = remainingInSection.filter(
+          (e) => e.order <= bandLimit && !claimedIds.has(e.id)
+        );
         if (unclaimed.length === 0) {
-          await sleep(16 / speed);
+          await sleep(24 / speed);
           continue;
         }
 
