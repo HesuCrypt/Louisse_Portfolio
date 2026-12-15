@@ -4,12 +4,14 @@ import { Container } from '../ui/Container';
 import { SectionHeader } from '../ui/SectionHeader';
 import { H3 } from '../ui/Text';
 import { featured } from '../data/featured';
+import { projects as projectCatalog } from '../data/projects';
 import { sectionMeta } from '../data/sections';
 import { containerVariants, itemVariants } from '../motion/variants';
 import { openAIChat } from '../ui/AIChatWidget';
 import { sound } from '../utils/sound';
 import { BuildItem } from '../components/builder/BuildItem';
 import { SitePreviewFrame } from '../ui/SitePreviewFrame';
+import { ProjectCaseDrawer, type ProjectCaseStudy } from '../ui/ProjectCaseDrawer';
 import { ArrowUpRight, Bot, ChevronDown, Gamepad2, Play, Quote } from 'lucide-react';
 
 interface PlayableGame {
@@ -121,6 +123,7 @@ export const Projects: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('projects');
   const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('all');
   const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
+  const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectCaseStudy | null>(null);
 
   // Sync hash links for deep links like #testimonials
   useEffect(() => {
@@ -133,6 +136,70 @@ export const Projects: React.FC = () => {
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
+
+  const openPlatformCaseStudy = (item: (typeof featured)[number]) => {
+    sound.playClick();
+    const meta = projectVisualMeta[item.company] || {
+      tags: ['Web Platform', 'Production'],
+      metricNumber: item.stat,
+      metricLabel: 'Verified Outcome',
+      bars: [50, 65, 80, 90, 95, 100],
+    };
+    const catalogMatch = projectCatalog.find(
+      (p) => p.title.toLowerCase() === item.company.toLowerCase()
+    );
+    const quote = clientQuotes[item.company];
+    setActiveCaseStudy({
+      id: item.company.toLowerCase().replace(/\s+/g, '-'),
+      title: item.company,
+      subtitle: item.role,
+      category: 'Commercial Platform',
+      status: item.status,
+      metricNumber: meta.metricNumber,
+      metricLabel: meta.metricLabel,
+      description: item.description,
+      architecture: catalogMatch?.architecture,
+      highlights: catalogMatch?.highlights ?? [
+        `${meta.metricLabel}: ${meta.metricNumber}`,
+        `Delivered as ${item.role}`,
+      ],
+      tags: meta.tags,
+      url: item.link,
+      ctaLabel: 'Visit Platform',
+      mobilePreview: item.company === 'Fruit Jam',
+      quote: quote
+        ? {
+            lead: quote.lead,
+            body: quote.body,
+            author: quote.author,
+            title: `${quote.title}, ${quote.company}`,
+          }
+        : undefined,
+    });
+  };
+
+  const openGameCaseStudy = (game: PlayableGame) => {
+    sound.playClick();
+    const catalogMatch = projectCatalog.find(
+      (p) => p.title.toLowerCase() === game.title.toLowerCase()
+    );
+    setActiveCaseStudy({
+      id: game.id,
+      title: game.title,
+      subtitle: `${game.subtitle} · ${game.mode}`,
+      category: game.genre,
+      status: 'Playable Live',
+      metricNumber: '60fps',
+      metricLabel: 'Interactive Browser Build',
+      description: game.description,
+      architecture: catalogMatch?.architecture,
+      highlights: catalogMatch?.highlights ?? game.highlights,
+      tags: game.tech,
+      url: game.url,
+      ctaLabel: 'Play Game',
+      allowEmbed: true,
+    });
+  };
 
   const toggleExpand = (company: string) => {
     sound.playClick();
@@ -265,12 +332,12 @@ export const Projects: React.FC = () => {
                         <div
                           role="button"
                           tabIndex={0}
-                          aria-expanded={isExpanded}
-                          onClick={() => toggleExpand(item.company)}
+                          aria-label={`Open ${item.company} case study`}
+                          onClick={() => openPlatformCaseStudy(item)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
-                              toggleExpand(item.company);
+                              openPlatformCaseStudy(item);
                             }
                           }}
                           className="cursor-pointer select-none"
@@ -363,14 +430,9 @@ export const Projects: React.FC = () => {
                               )}
                             </div>
 
-                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tracking-wider2 text-fg-muted uppercase group-hover:text-fg">
-                              <span>{isExpanded ? 'Close' : 'Details'}</span>
-                              <ChevronDown
-                                size={12}
-                                className={`transition-transform duration-200 ${
-                                  isExpanded ? 'rotate-180 text-emerald-400' : ''
-                                }`}
-                              />
+                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tracking-wider2 text-emerald-400 uppercase group-hover:text-emerald-300">
+                              <span>Case Study</span>
+                              <ArrowUpRight size={12} />
                             </span>
                           </BuildItem>
                         </div>
@@ -552,16 +614,11 @@ export const Projects: React.FC = () => {
                         <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                           <button
                             type="button"
-                            onClick={() => {
-                              sound.playClick();
-                              openAIChat(
-                                `Tell me how Louisse built the "${game.title}" browser game (${game.displayUrl}) and what systems power it.`
-                              );
-                            }}
+                            onClick={() => openGameCaseStudy(game)}
                             className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
                           >
-                            <Bot size={12} />
-                            <span>AI Notes</span>
+                            <span>Case Study</span>
+                            <ArrowUpRight size={11} />
                           </button>
 
                           <BuildItem
@@ -677,6 +734,11 @@ export const Projects: React.FC = () => {
           )}
         </motion.div>
       </Container>
+
+      <ProjectCaseDrawer
+        project={activeCaseStudy}
+        onClose={() => setActiveCaseStudy(null)}
+      />
     </section>
   );
 };

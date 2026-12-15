@@ -1,17 +1,19 @@
 export const transitions = {
   spring: {
     type: 'spring',
-    stiffness: 80,
-    damping: 25,
+    stiffness: 240,
+    damping: 28,
+    mass: 0.8,
   },
   modalSpring: {
     type: 'spring',
-    stiffness: 320,
-    damping: 26,
+    stiffness: 360,
+    damping: 30,
+    mass: 0.75,
   },
   ease: {
-    duration: 0.5,
-    ease: [0.16, 1, 0.3, 1],
+    duration: 0.42,
+    ease: [0.22, 1, 0.36, 1],
   },
 } as const;
 

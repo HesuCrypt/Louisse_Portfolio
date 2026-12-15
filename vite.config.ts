@@ -221,6 +221,17 @@ If asked for contact, direct to the project contact form on this page or booking
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
-      }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'react-vendor': ['react', 'react-dom'],
+              'motion': ['framer-motion'],
+              'icons': ['lucide-react'],
+            },
+          },
+        },
+      },
     };
 });

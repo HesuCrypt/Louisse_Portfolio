@@ -118,7 +118,7 @@ export const Hero: React.FC = () => {
                     sound.playClick();
                     scrollToSection('projects');
                   }}
-                  className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-paper px-6 py-3 font-sans text-xs font-semibold tracking-[-0.01em] text-ink transition-all duration-200 hover:bg-fg/90 active:scale-[0.98]"
+                  className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-paper px-6 py-3 font-sans text-xs font-semibold tracking-[-0.01em] text-ink shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.65),0_6px_20px_-6px_rgba(16,185,129,0.28)] transition-all duration-200 hover:bg-fg/90 active:scale-[0.97]"
                 >
                   <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>View My Work</span>
@@ -165,7 +165,7 @@ export const Hero: React.FC = () => {
                   href="/resume.pdf"
                   download="Louisse_Dominique_Bertillo_Resume.pdf"
                   onClick={() => sound.playClick()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line-mid bg-panel/60 px-3.5 py-2 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:border-line-strong hover:text-fg"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 font-mono text-2xs tracking-wider2 text-fg-muted uppercase shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16)] backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/[0.1] hover:text-fg active:scale-[0.97]"
                 >
                   <Download size={11} />
                   <span>Resume</span>

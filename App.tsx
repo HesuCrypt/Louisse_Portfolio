@@ -1,17 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { LegalPage } from './pages/LegalPage';
 import { Header } from './sections/Header';
 import { DesktopIndexRail } from './ui/IndexRail';
-import { AIChatWidget } from './ui/AIChatWidget';
-import { CookieConsentBanner } from './ui/CookieConsentBanner';
 import { Container } from './ui/Container';
 import { HelloMarquee } from './ui/HelloMarquee';
 import { BuilderProvider } from './components/builder/DOMSequenceRegistry';
 import { BuilderCursor } from './components/builder/BuilderCursor';
 import { ReplayAssemblyButton } from './components/builder/ReplayAssemblyButton';
+
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
+const AIChatWidget = lazy(() =>
+  import('./ui/AIChatWidget').then((m) => ({ default: m.AIChatWidget }))
+);
+const CookieConsentBanner = lazy(() =>
+  import('./ui/CookieConsentBanner').then((m) => ({ default: m.CookieConsentBanner }))
+);
 import { sections } from './data/sections';
 import { socials } from './data/socials';
 import {
@@ -69,10 +78,18 @@ export default function App() {
 
   const renderContent = () => {
     if (route === '/services') {
-      return <ServicesPage />;
+      return (
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <ServicesPage />
+        </Suspense>
+      );
     }
     if (isLegalRoute(route)) {
-      return <LegalPage currentRoute={route} />;
+      return (
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <LegalPage currentRoute={route} />
+        </Suspense>
+      );
     }
     return <HomePage />;
   };
@@ -223,8 +240,10 @@ export default function App() {
         </footer>
       </div>
 
-      <AIChatWidget />
-      <CookieConsentBanner />
+      <Suspense fallback={null}>
+        <AIChatWidget />
+        <CookieConsentBanner />
+      </Suspense>
       <BuilderCursor />
     </main>
     </BuilderProvider>
