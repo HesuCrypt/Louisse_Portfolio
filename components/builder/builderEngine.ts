@@ -803,34 +803,34 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
 
         if (remainingInSection.length === 0) break;
 
-        // Wait briefly if a top-level section frame (order <= 4) hasn't completed yet
-        const hasPendingParentFrame = remainingInSection.some(
-          (e) => e.type === 'frame' && e.order <= 4
+        // Bucket-lock all 3 cursors to the exact same card/group (10-unit bucket: 0-9, 10-19, 20-29, etc.)
+        // so cursors never scatter across Row 1 and Row 2 or bounce the scroll position back and forth.
+        const currentBucket = Math.floor(remainingInSection[0].order / 10);
+        const bucketItems = remainingInSection.filter(
+          (e) => Math.floor(e.order / 10) === currentBucket
         );
 
-        // Band-lock all 3 cursors to the current card/row (within 8 order units of the earliest pending item)
-        // so they never scatter across different cards simultaneously.
-        const bandLimit = remainingInSection[0].order + 8;
-        const unclaimed = remainingInSection.filter(
-          (e) => e.order <= bandLimit && !claimedIds.has(e.id)
-        );
+        // Within a card bucket, wait if the parent frame (e.g. order 10, 20, 30) hasn't completed yet
+        const hasPendingBucketFrame = bucketItems.some((e) => e.type === 'frame');
+
+        const unclaimed = bucketItems.filter((e) => !claimedIds.has(e.id));
         if (unclaimed.length === 0) {
           await sleep(24 / speed);
           continue;
         }
 
         let target: BuildElement | undefined;
-        if (hasPendingParentFrame) {
-          // Only architect claims top-level frames first; other cursors hold until frame snaps
+        if (hasPendingBucketFrame) {
+          // Architect snaps the card/container frame first; Copywriter & Systems wait for it
           if (role === 'architect') {
-            target = unclaimed.find((e) => e.type === 'frame' && e.order <= 4);
+            target = unclaimed.find((e) => e.type === 'frame');
           }
           if (!target) {
-            await sleep(20 / speed);
+            await sleep(24 / speed);
             continue;
           }
         } else {
-          // Prefer elements matching this cursor's role; fall back to helping with any unclaimed element
+          // Once the frame is snapped, Copywriter & Systems (and Architect) finish the card's text & tags together
           target = unclaimed.find((e) => roleMatches(role, e)) ?? unclaimed[0];
         }
 

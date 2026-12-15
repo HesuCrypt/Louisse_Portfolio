@@ -89,31 +89,56 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#06070a]">
         {mobilePreview ? (
           <div className="flex h-full w-full items-center justify-center gap-5 bg-gradient-to-br from-[#0d1219] via-[#080a0e] to-[#050608] px-4 py-3">
-            {/* Compact Mobile Bezel scaled to fit cleanly inside 16:10 */}
-            <div className="relative h-full max-h-[245px] aspect-[390/844] shrink-0 overflow-hidden rounded-[16px] border-2 border-zinc-700/90 bg-black shadow-[0_8px_28px_rgba(0,0,0,0.8)]">
+            {/* Compact Mobile Device Bezel */}
+            <div className="relative flex h-full max-h-[245px] aspect-[390/844] shrink-0 flex-col justify-between overflow-hidden rounded-[16px] border-2 border-zinc-700/90 bg-gradient-to-b from-[#170f1d] via-[#0f1017] to-[#08090d] p-2.5 text-center shadow-[0_8px_28px_rgba(0,0,0,0.8)]">
               <div
-                className="pointer-events-none absolute left-1/2 top-1 z-20 h-1.5 w-8 -translate-x-1/2 rounded-full bg-zinc-900/95 ring-1 ring-white/10"
+                className="mx-auto h-1 w-7 rounded-full bg-zinc-800 ring-1 ring-white/10"
                 aria-hidden="true"
               />
-              <div className="h-[844px] w-[390px] origin-top-left scale-[0.26] sm:scale-[0.285]">
-                <iframe
-                  src={url}
-                  title={`${title} mobile live preview`}
-                  className="h-[844px] w-[390px] border-0 bg-black"
-                  loading="lazy"
-                  allow="autoplay; fullscreen"
-                />
+              <div className="my-auto flex flex-col items-center">
+                <span className="rounded-full border border-emerald-400/40 bg-emerald-950/50 px-1.5 py-0.5 font-mono text-[7px] tracking-wider text-emerald-300 uppercase">
+                  Mobile App
+                </span>
+                <span className="mt-1.5 font-sans text-xs font-bold tracking-tight text-white">
+                  {title}
+                </span>
+                <span className="mt-0.5 font-mono text-[8px] text-emerald-400">
+                  3,400 Peak Players
+                </span>
+                <div className="mt-2 grid w-full grid-cols-3 gap-1">
+                  {['🍓', '🍊', '🍇'].map((fruit) => (
+                    <span
+                      key={fruit}
+                      className="rounded border border-white/10 bg-white/5 py-1 text-[10px]"
+                      aria-hidden="true"
+                    >
+                      {fruit}
+                    </span>
+                  ))}
+                </div>
               </div>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  sound.playClick();
+                }}
+                className="block w-full rounded-md bg-emerald-400 py-1 font-mono text-[8px] font-bold tracking-wider text-ink uppercase transition-colors hover:bg-emerald-300"
+              >
+                Play on Phone
+              </a>
             </div>
 
             <div className="hidden min-w-0 flex-col items-start sm:flex">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-0.5 font-mono text-[10px] text-emerald-400 uppercase">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Mobile-First Build
+                Mobile-Exclusive Build
               </span>
               <p className="mt-2 font-sans text-sm font-semibold text-white">{title}</p>
-              <p className="mt-1 max-w-[22ch] font-mono text-[11px] leading-relaxed text-fg-dim">
-                390×844 touch viewport rendered live inside mobile frame.
+              <p className="mt-1 max-w-[24ch] font-mono text-[11px] leading-relaxed text-fg-dim">
+                Touch-only campaign game engineered for 3,400 concurrent mobile players.
               </p>
             </div>
           </div>
