@@ -218,6 +218,19 @@ function isElementInComfortableViewport(node: HTMLElement): boolean {
 }
 
 /**
+ * Checks if a wave/section anchor is framed in the upper portion of the viewport
+ * so the section's cards/content underneath are visible on screen before building starts.
+ */
+function isAnchorFramedInViewport(node: HTMLElement): boolean {
+  if (typeof window === 'undefined') return true;
+  const rect = node.getBoundingClientRect();
+  const vh = window.innerHeight || 800;
+  const minTop = Math.max(72, vh * 0.08);
+  const maxTop = vh * 0.36;
+  return rect.top >= minTop && rect.top <= maxTop;
+}
+
+/**
  * Helper: Detects if user manually scrolled the element into view.
  */
 function waitForElementVisible(token: CancelToken, element: HTMLElement): Promise<void> {
@@ -273,13 +286,14 @@ function smoothScrollToTarget(
     if (token.cancelled || typeof window === 'undefined') return resolve();
 
     const isMobile = window.innerWidth < 768;
+    const vh = window.innerHeight || 800;
     const rect = element.getBoundingClientRect();
-    // Align near upper-quarter so tall cards (up to ~550px) fit completely on screen
-    const targetOffset = isMobile ? window.innerHeight * 0.2 : window.innerHeight * 0.22;
+    // Frame sections cleanly just below the fixed header with room for cards below
+    const targetOffset = Math.max(96, isMobile ? vh * 0.16 : vh * 0.16);
     const targetY = Math.max(0, window.scrollY + rect.top - targetOffset);
 
-    // If already in comfortable view, don't scroll unnecessarily
-    if (isElementInComfortableViewport(element)) {
+    // If already framed in the upper portion of the viewport, don't scroll unnecessarily
+    if (isAnchorFramedInViewport(element)) {
       resolve();
       return;
     }
@@ -313,9 +327,9 @@ function smoothScrollToTarget(
       settleTimer = setTimeout(cleanup, 50);
     };
 
-    // If element enters viewport midway during smooth scroll, finish early to avoid waiting
+    // Resolve early only once the smooth scroll actually reaches targetY
     progressCheck = setInterval(() => {
-      if (isElementInComfortableViewport(element)) {
+      if (Math.abs(window.scrollY - targetY) <= 16) {
         cleanup();
       }
     }, 40);
@@ -334,9 +348,9 @@ function smoothScrollToTarget(
       window.scrollTo(0, targetY);
     }
 
-    // Safety fallback: tight max duration to avoid lingering
-    const maxDuration = clamp(delta * 0.22, 120, 380) / speed;
-    setTimeout(cleanup, maxDuration + 60);
+    // Safety fallback: enough time for smooth scroll to finish bringing the section into full view
+    const maxDuration = clamp(delta * 0.35, 180, 520) / speed;
+    setTimeout(cleanup, maxDuration + 80);
   });
 }
 
@@ -367,8 +381,8 @@ async function transitionToNextSection(
 
   if (token.cancelled) return;
 
-  // If already in view, proceed directly with zero pause
-  if (isElementInComfortableViewport(nextElement)) {
+  // If already framed in the upper viewport, proceed directly with zero pause
+  if (isAnchorFramedInViewport(nextElement)) {
     return;
   }
 
@@ -816,14 +830,15 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
         continue;
       }
 
-      // Scroll ONCE smoothly per wave so all 5 cursors work cleanly on screen
-      if (isFirstWaveOfSection || !isElementInComfortableViewport(anchorNode)) {
+      // Scroll ONCE smoothly per wave if anchor isn't framed in the upper viewport
+      if (isFirstWaveOfSection || !isAnchorFramedInViewport(anchorNode)) {
         await transitionToNextSection(token, anchorNode, isFirstWaveOfSection, speed);
         if (token.cancelled) break;
       }
       isFirstWaveOfSection = false;
 
-      // Snapshot document centers & tops ONCE for this wave (zero DOM reads inside worker selection)
+      // Snapshot document centers & tops ONCE for this wave, clamping strictly to elements
+      // currently visible on screen so lower elements wait for the next wave.
       const sy = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
       const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
       const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -841,7 +856,8 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
         }
         const r = node.getBoundingClientRect();
         const docTop = r.top + sy;
-        if (docTop <= anchorTop + waveSpan) {
+        const isVisibleOnScreen = r.top >= 0 && r.top <= vh * 0.84;
+        if (el.id === anchor.id || (isVisibleOnScreen && docTop <= anchorTop + waveSpan)) {
           waveItems.push({
             el,
             node,
