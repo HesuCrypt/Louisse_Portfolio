@@ -1,7 +1,5 @@
 import {
-  CURSOR_ROLES,
   SECTION_ORDER,
-  createCursors,
   type AccentKind,
   type BuildElement,
   type BuilderSection,
@@ -11,19 +9,13 @@ import {
 import type { BuilderAudioApi } from '../../lib/builderAudio';
 
 /**
- * High-performance 5-cursor swarm autonomous build choreography.
+ * High-performance single-cursor autonomous build choreography.
  *
- * Capabilities:
- * - 5 concurrent collaborator cursors (Desktop: SVG arrows + role badges; Mobile: color-coded AI Sparks):
- *     * architect  (Emerald #10B981): frames & connectors
- *     * copywriter (Cyan    #06B6D4): typewriter copy
- *     * systems    (Violet  #A78BFA): stamps, pills & buttons
- *     * metrics    (Amber   #F59E0B): counters & secondary frames
- *     * polish     (Sky     #38BDF8): badges, micro-copy & accents
- * - Viewport-Wave orchestration: groups nearby visible elements in each section into
- *   viewport waves, scrolling ONCE smoothly per wave (zero up/down bounce).
- * - Zero-thrash rect caching: caches document coordinates prior to RAF drag/glide loops.
- * - Tab visibility pause: pauses automatically when `document.hidden === true`.
+ * Guarantees:
+ * - 1 single precision cursor (Desktop: Emerald SVG arrow + tool badge; Mobile: Emerald AI Spark).
+ * - Zero-thrash coordinate caching: computes document coordinates once before drag/glide loops.
+ * - Upper-viewport framing (`isAnchorFramedInViewport`) so Profile and tall sections never build off-screen.
+ * - Tab visibility pause (`waitUntilTabVisible`) so nothing builds while `document.hidden === true`.
  * - Anti-Freeze Dual-Trigger Race Condition with 900ms Inactivity Watchdog.
  */
 
@@ -371,11 +363,11 @@ async function transitionToNextSection(
 
   // Deliberate breath between sections
   if (isNewSection) {
-    const readingBufferMs = 500 / speed;
+    const readingBufferMs = 300 / speed;
     const startDwell = now();
     while (!token.cancelled && now() - startDwell < readingBufferMs) {
       await waitUntilTabVisible(token);
-      await sleep(25);
+      await sleep(20);
     }
   }
 
@@ -413,7 +405,7 @@ async function transitionToNextSection(
 /* ------------------------------------------------------------------------ */
 
 function moveDuration(distance: number, speed: number): number {
-  return clamp(180 + distance * 0.35, 180, 620) / speed;
+  return clamp(110 + distance * 0.24, 110, 380) / speed;
 }
 
 function glide(
@@ -513,26 +505,18 @@ async function stampGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   if (token.cancelled) return;
 
   h.cursor.down = true;
-  await sleep(60 / speed);
+  await sleep(40 / speed);
   triggerHaptic(25); // Stamp micro-vibration
   h.audio.playStampPop();
   reveal(el);
   h.cursor.down = false;
-  await sleep(85 / speed);
+  await sleep(45 / speed);
 }
-
-const ROLE_ACCENT: Record<CursorRole, AccentKind> = {
-  architect: 'emerald',
-  copywriter: 'cyan',
-  systems: 'violet',
-  metrics: 'amber',
-  polish: 'sky',
-};
 
 async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
   const speed = h.speed ?? 1;
   const { cursor } = h;
-  const accent: AccentKind = el.accent ?? ROLE_ACCENT[cursor.role] ?? 'emerald';
+  const accent: AccentKind = el.accent ?? 'emerald';
   const snapshotCorners = () => {
     const r = node.getBoundingClientRect();
     return { tl: toDoc(r.left, r.top), br: toDoc(r.right, r.bottom), w: r.width, h: r.height };
@@ -551,7 +535,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   await sleep(25 / speed);
 
   const diagonal = Math.hypot(box.w, box.h);
-  const dragMs = clamp(300 + diagonal * 0.3, 360, 720) / speed;
+  const dragMs = clamp(200 + diagonal * 0.2, 240, 460) / speed;
   await run(token, dragMs, (p) => {
     const e = easeInOut(p);
     cursor.x = box.tl.x + dx * e;
@@ -580,7 +564,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   triggerHaptic(15); // Frame snap micro-vibration
   h.audio.playFrameSnap();
   reveal(el);
-  await sleep(110 / speed);
+  await sleep(55 / speed);
   cursor.frame = null;
 }
 
@@ -614,7 +598,7 @@ async function typewriterGesture(
   cursor.caret = true;
   reveal(el);
 
-  const total = clamp(text.length * 26, 300, 1150) / speed;
+  const total = clamp(text.length * 16, 180, 680) / speed;
   let typed = 0;
   await run(token, total, (p) => {
     const chars = Math.round(p * text.length);
@@ -633,7 +617,7 @@ async function typewriterGesture(
   });
 
   cursor.caret = false;
-  await sleep(65 / speed);
+  await sleep(35 / speed);
 }
 
 async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
@@ -653,7 +637,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
 
   const ticks = Math.max(1, el.ticks ?? 24);
   let lastTick = 0;
-  await run(token, 900 / speed, (p) => {
+  await run(token, 620 / speed, (p) => {
     const eased = easeOut(p);
     const tick = Math.floor(eased * ticks);
     if (tick !== lastTick) {
@@ -664,7 +648,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
     }
   });
   el.onProgress?.(1);
-  await sleep(70 / speed);
+  await sleep(40 / speed);
 }
 
 async function connectorGesture(
@@ -697,7 +681,7 @@ async function connectorGesture(
   reveal(el);
 
   let lastBlip = 0;
-  await run(token, clamp(cached.length * 0.85, 340, 950) / speed, (p) => {
+  await run(token, clamp(cached.length * 0.6, 220, 620) / speed, (p) => {
     const e = easeInOut(p);
     cursor.x = cached.a.x + dx * e;
     cursor.y = cached.a.y + dy * e;
@@ -734,274 +718,71 @@ async function build(token: CancelToken, h: EngineHooks, el: BuildElement, node:
 /* Orchestrator                                                              */
 /* ------------------------------------------------------------------------ */
 
-function rolePreferenceScore(role: CursorRole, el: BuildElement): number {
-  switch (role) {
-    case 'architect':
-      return el.type === 'frame' || el.type === 'connector' ? 120 : 0;
-    case 'copywriter':
-      return el.type === 'typewriter' ? 120 : el.type === 'counter' ? 40 : 0;
-    case 'systems':
-      return el.type === 'stamp' ? 120 : 0;
-    case 'metrics':
-      return el.type === 'counter' ? 130 : el.type === 'frame' ? 90 : 0;
-    case 'polish':
-      return el.type === 'stamp' ? 100 : el.type === 'typewriter' ? 85 : 0;
-  }
-}
-
-function isFrameWorker(role: CursorRole): boolean {
-  return role === 'architect' || role === 'metrics';
-}
-
 /**
- * Walks every registered element using 5 concurrent collaborator cursors
- * organized in Viewport Waves (scroll ONCE smoothly per visible row/wave,
- * zero back-and-forth bouncing, zero per-frame layout thrash).
+ * Walks every registered element sequentially using a single precision cursor.
+ * Ensures each new section is framed in the upper viewport before building starts,
+ * pauses automatically when the tab is hidden, and hides the cursor cleanly when done.
  */
 export async function runBuild(token: CancelToken, h: EngineHooks): Promise<boolean> {
+  const { cursor } = h;
   const speed = h.speed ?? 1;
-  const cursors: Record<CursorRole, CursorModel> = h.cursors ?? createCursors();
-  if (!h.cursors) {
-    cursors.architect = h.cursor;
-  }
 
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1000;
-  const startXs: Record<CursorRole, number> = {
-    architect: vw * 0.22,
-    copywriter: vw * 0.36,
-    systems: vw * 0.5,
-    metrics: vw * 0.64,
-    polish: vw * 0.78,
-  };
-
-  for (const role of CURSOR_ROLES) {
-    const c = cursors[role];
-    if (c.x === 0 && c.y === 0) {
-      const start = toDoc(startXs[role], 24);
-      c.x = start.x;
-      c.y = start.y;
-    }
-    c.visible = true;
-    c.tool = 'idle';
+  if (cursor.x === 0 && cursor.y === 0) {
+    const startX = typeof window !== 'undefined' ? window.innerWidth * 0.5 : 500;
+    const start = toDoc(startX, 24);
+    cursor.x = start.x;
+    cursor.y = start.y;
   }
+  cursor.visible = true;
+  cursor.tool = 'idle';
 
   await sleep(80 / speed);
 
   let currentSection: BuilderSection | null = null;
-  const claimedIds = new Set<string>();
-  const activePoints = new Map<CursorRole, Point>();
 
   while (!token.cancelled) {
     await waitUntilTabVisible(token);
     if (token.cancelled) break;
 
-    const pending = h
+    const next = h
       .getElements()
       .filter((e) => !h.isDone(e.id))
-      .sort(compareElements);
-    if (pending.length === 0) break;
+      .sort(compareElements)[0];
+    if (!next) break;
 
-    const sectionId = pending[0].sectionId;
-    const isNewSection = currentSection !== null && sectionId !== currentSection;
-    if (sectionId !== currentSection) {
-      currentSection = sectionId;
+    const node = await resolveElementRef(token, next, 300 / speed);
+    if (token.cancelled) break;
+
+    if (!node || !node.isConnected) {
+      finish(next, h);
+      continue;
+    }
+
+    const isNewSection = currentSection !== null && next.sectionId !== currentSection;
+    if (next.sectionId !== currentSection) {
+      currentSection = next.sectionId;
       h.onSection(currentSection);
     }
 
-    let isFirstWaveOfSection = isNewSection;
-
-    // Partition active section into Viewport Waves
-    while (!token.cancelled) {
-      await waitUntilTabVisible(token);
+    if (isNewSection) {
+      await transitionToNextSection(token, node, true, speed);
       if (token.cancelled) break;
-
-      const remainingInSection = h
-        .getElements()
-        .filter((e) => e.sectionId === sectionId && !h.isDone(e.id))
-        .sort(compareElements);
-      if (remainingInSection.length === 0) break;
-
-      const anchor = remainingInSection[0];
-      const anchorNode = await resolveElementRef(token, anchor, 300 / speed);
+    } else if (!isElementInComfortableViewport(node)) {
+      await transitionToNextSection(token, node, false, speed);
       if (token.cancelled) break;
-
-      if (!anchorNode || !anchorNode.isConnected) {
-        finish(anchor, { ...h, cursor: cursors.architect });
-        continue;
-      }
-
-      // Scroll ONCE smoothly per wave if anchor isn't framed in the upper viewport
-      if (isFirstWaveOfSection || !isAnchorFramedInViewport(anchorNode)) {
-        await transitionToNextSection(token, anchorNode, isFirstWaveOfSection, speed);
-        if (token.cancelled) break;
-      }
-      isFirstWaveOfSection = false;
-
-      // Snapshot document centers & tops ONCE for this wave, clamping strictly to elements
-      // currently visible on screen so lower elements wait for the next wave.
-      const sy = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
-      const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      const waveSpan = isMobile ? vh * 0.48 : vh * 0.58;
-      const anchorTop = anchorNode.getBoundingClientRect().top + sy;
-
-      const waveItems: Array<{ el: BuildElement; node: HTMLElement; center: Point; top: number }> = [];
-      for (const el of remainingInSection) {
-        const node = el.ref.current;
-        if (!node || !node.isConnected) {
-          if (el.id === anchor.id) {
-            waveItems.push({ el, node: anchorNode, center: centerOf(anchorNode), top: anchorTop });
-          }
-          continue;
-        }
-        const r = node.getBoundingClientRect();
-        const docTop = r.top + sy;
-        const isVisibleOnScreen = r.top >= 0 && r.top <= vh * 0.84;
-        if (el.id === anchor.id || (isVisibleOnScreen && docTop <= anchorTop + waveSpan)) {
-          waveItems.push({
-            el,
-            node,
-            center: toDoc(r.left + r.width / 2, r.top + r.height / 2),
-            top: docTop,
-          });
-        }
-      }
-
-      if (waveItems.length === 0) {
-        waveItems.push({ el: anchor, node: anchorNode, center: centerOf(anchorNode), top: anchorTop });
-      }
-
-      const waveIds = new Set(waveItems.map((w) => w.el.id));
-      const waveMap = new Map(waveItems.map((w) => [w.el.id, w]));
-
-      const pickForRole = (role: CursorRole) => {
-        const remainingWave = remainingInSection
-          .filter((e) => waveIds.has(e.id) && !h.isDone(e.id) && !claimedIds.has(e.id));
-        if (remainingWave.length === 0) return undefined;
-
-        const hasContainerFrame = remainingInSection.some(
-          (e) => waveIds.has(e.id) && !h.isDone(e.id) && (e.type === 'frame' || e.type === 'connector') && e.order <= 4
-        );
-        const waveFramesPending = remainingInSection.some(
-          (e) => waveIds.has(e.id) && !h.isDone(e.id) && (e.type === 'frame' || e.type === 'connector')
-        );
-
-        let pool: BuildElement[] = remainingWave;
-        if (hasContainerFrame) {
-          const topFrames = remainingWave.filter((e) => (e.type === 'frame' || e.type === 'connector') && e.order <= 4);
-          if (topFrames.length === 0 || (!isFrameWorker(role) && remainingWave.length <= 2)) {
-            return undefined;
-          }
-          pool = topFrames;
-        } else if (waveFramesPending) {
-          const frames = remainingWave.filter((e) => e.type === 'frame' || e.type === 'connector');
-          if (frames.length > 0 && isFrameWorker(role)) {
-            pool = frames;
-          } else if (!isFrameWorker(role)) {
-            // Non-frame workers can build top-level non-frame header elements (order < 10),
-            // otherwise wait briefly for card frames to snap so child text doesn't float in empty space
-            const nonCardHead = remainingWave.filter((e) => e.order < 10 && e.type !== 'frame');
-            if (nonCardHead.length === 0) return undefined;
-            pool = nonCardHead;
-          }
-        }
-
-        // Score candidates by role preference + spatial separation from sibling active cursors
-        let best: BuildElement | undefined;
-        let bestScore = -Infinity;
-
-        for (const candidate of pool) {
-          const meta = waveMap.get(candidate.id);
-          let score = rolePreferenceScore(role, candidate);
-          // Slight tie-breaker preferring earlier order
-          score -= candidate.order * 0.05;
-
-          if (meta && activePoints.size > 0) {
-            let minSiblingDist = Infinity;
-            for (const [otherRole, pt] of activePoints.entries()) {
-              if (otherRole === role) continue;
-              const d = dist(meta.center, pt);
-              if (d < minSiblingDist) minSiblingDist = d;
-            }
-            if (minSiblingDist < 90) {
-              score -= 60; // Avoid stacking cursor badges on adjacent pills
-            } else {
-              score += Math.min(40, minSiblingDist * 0.08);
-            }
-          }
-
-          if (score > bestScore) {
-            bestScore = score;
-            best = candidate;
-          }
-        }
-
-        return best;
-      };
-
-      const runWaveWorker = async (role: CursorRole) => {
-        const workerHooks: EngineHooks = {
-          ...h,
-          cursor: cursors[role],
-        };
-
-        while (!token.cancelled) {
-          await waitUntilTabVisible(token);
-          if (token.cancelled) break;
-
-          // Refresh remaining set from live registry
-          const stillPendingInWave = Array.from(waveIds).some((id) => !h.isDone(id));
-          if (!stillPendingInWave) break;
-
-          const target = pickForRole(role);
-          if (!target) {
-            cursors[role].tool = 'idle';
-            await sleep(22 / speed);
-            continue;
-          }
-
-          const cachedMeta = waveMap.get(target.id);
-          claimedIds.add(target.id);
-          if (cachedMeta) {
-            activePoints.set(role, cachedMeta.center);
-          }
-
-          try {
-            const node = cachedMeta?.node.isConnected
-              ? cachedMeta.node
-              : await resolveElementRef(token, target, 200 / speed);
-            if (token.cancelled) break;
-
-            if (!node || !node.isConnected) {
-              finish(target, workerHooks);
-              continue;
-            }
-
-            await build(token, workerHooks, target, node);
-            if (token.cancelled) break;
-            finish(target, workerHooks);
-          } finally {
-            claimedIds.delete(target.id);
-            activePoints.delete(role);
-          }
-        }
-
-        cursors[role].tool = 'idle';
-      };
-
-      await Promise.all(CURSOR_ROLES.map((role) => runWaveWorker(role)));
     }
+
+    await build(token, h, next, node);
+    if (token.cancelled) break;
+    finish(next, h);
   }
 
   if (token.cancelled) return false;
 
-  // Clean exit: fade out and hide all 5 pointers permanently
-  for (const role of CURSOR_ROLES) {
-    const c = cursors[role];
-    c.visible = false;
-    c.frame = null;
-    c.caret = false;
-    c.down = false;
-  }
+  // Clean exit: fade out and hide pointer permanently
+  cursor.visible = false;
+  cursor.frame = null;
+  cursor.caret = false;
+  cursor.down = false;
   return !token.cancelled;
 }

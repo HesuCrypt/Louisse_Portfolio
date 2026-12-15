@@ -2,15 +2,9 @@ import type { RefObject } from 'react';
 
 export type BuildType = 'frame' | 'typewriter' | 'stamp' | 'counter' | 'connector';
 
-export type CursorRole = 'architect' | 'copywriter' | 'systems' | 'metrics' | 'polish';
+export type CursorRole = 'architect';
 
-export const CURSOR_ROLES: readonly CursorRole[] = [
-  'architect',
-  'copywriter',
-  'systems',
-  'metrics',
-  'polish',
-] as const;
+export const CURSOR_ROLES: readonly CursorRole[] = ['architect'] as const;
 
 export type BuilderSection =
   | 'nav'
@@ -131,9 +125,5 @@ export function createCursorModel(role: CursorRole = 'architect'): CursorModel {
 export function createCursors(): Record<CursorRole, CursorModel> {
   return {
     architect: createCursorModel('architect'),
-    copywriter: createCursorModel('copywriter'),
-    systems: createCursorModel('systems'),
-    metrics: createCursorModel('metrics'),
-    polish: createCursorModel('polish'),
   };
 }
