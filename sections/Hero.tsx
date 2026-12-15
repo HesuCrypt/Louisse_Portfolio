@@ -2,7 +2,6 @@ import React from 'react';
 import { Container } from '../ui/Container';
 import { LocalTime } from '../ui/LocalTime';
 import { CyberOrb } from '../ui/CyberOrb';
-import { SystemStatusCard } from '../ui/SystemStatusCard';
 import { profile } from '../data/profile';
 import { scrollToSection } from '../utils/routing';
 import { sound } from '../utils/sound';
@@ -203,8 +202,8 @@ export const Hero: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: 3D Neural Core canvas, then the system status terminal */}
-          <div className="flex flex-col items-center justify-center gap-6 lg:col-span-5 xl:col-span-5">
+          {/* Right Column: 3D Neural Core canvas */}
+          <div className="flex flex-col items-center justify-center lg:col-span-5 xl:col-span-5">
             <BuildItem
               id="hero-neural-core"
               section="hero"
@@ -214,16 +213,6 @@ export const Hero: React.FC = () => {
               className="w-full"
             >
               <CyberOrb className="w-full" />
-            </BuildItem>
-
-            <BuildItem
-              id="hero-terminal"
-              section="hero"
-              order={80}
-              type="frame"
-              className="w-full max-w-[340px]"
-            >
-              <SystemStatusCard className="w-full" />
             </BuildItem>
           </div>
         </div>
