@@ -91,7 +91,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           {meta ? (
             <motion.p
               {...rise(0.18)}
-              className="shrink-0 font-mono text-2xs tracking-wider2 text-fg-dim uppercase md:pb-2 md:text-right"
+              className="shrink-0 font-sans text-xs text-fg-dim md:pb-2 md:text-right"
             >
               {meta}
             </motion.p>
@@ -100,7 +100,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         {description ? (
           <motion.p
             {...rise(0.24)}
-            className="mt-4 max-w-[62ch] text-[0.9375rem] leading-[1.7] text-fg-muted"
+            className="mt-4 max-w-[48ch] text-[0.9375rem] leading-[1.7] text-fg-muted"
           >
             {description}
           </motion.p>

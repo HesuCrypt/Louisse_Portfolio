@@ -50,46 +50,16 @@ export const ContactSteps: React.FC<ContactStepsProps> = ({
       onSubmit={onSubmit}
       className="rounded-2xl border border-white/10 bg-[#0c0d11]/90 p-6 md:p-8 backdrop-blur-md"
     >
-      {/* Terminal chrome: window dots are stamped, then the shell types itself */}
-      <div className="mb-5 border-b border-white/10 pb-5">
-        <div className="flex items-center gap-2">
-          {['bg-amber-400', 'bg-emerald-400', 'bg-sky-400'].map((dot, dotIndex) => (
-            <BuildItem
-              as="span"
-              key={dot}
-              id={`contact-dot-${dotIndex}`}
-              section="contact"
-              order={2 + dotIndex}
-              type="stamp"
-              className="inline-flex"
-            >
-              <span className={`block h-3 w-3 rounded-full ${dot}`} />
-            </BuildItem>
-          ))}
-          <span className="ml-3 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
-            louisse@portfolio: ~/contact
-          </span>
+      {/* Clean Editorial Form Header */}
+      <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
+        <div>
+          <p className="font-sans text-sm font-semibold text-white">Start a conversation</p>
+          <p className="mt-0.5 font-sans text-xs text-fg-dim">Replies within 24 hours &middot; Direct to Louisse</p>
         </div>
-        <div className="mt-4 space-y-1.5 font-mono text-xs">
-          <BuildItem
-            as="span"
-            id="contact-command"
-            section="contact"
-            order={5}
-            type="typewriter"
-            content={'> initiate_collaboration --type="Web & AI"'}
-            className="block text-emerald-400"
-          />
-          <BuildItem
-            as="span"
-            id="contact-response"
-            section="contact"
-            order={6}
-            type="typewriter"
-            content="Status: Ready for deployment. Fill credentials below:"
-            className="block text-fg-muted"
-          />
-        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Available
+        </span>
       </div>
 
       {/* Header with Step Tracker */}

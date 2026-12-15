@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Container } from '../ui/Container';
 import { SectionHeader } from '../ui/SectionHeader';
 import { H3 } from '../ui/Text';
@@ -7,12 +7,11 @@ import { featured } from '../data/featured';
 import { projects as projectCatalog } from '../data/projects';
 import { sectionMeta } from '../data/sections';
 import { containerVariants, itemVariants } from '../motion/variants';
-import { openAIChat } from '../ui/AIChatWidget';
 import { sound } from '../utils/sound';
 import { BuildItem } from '../components/builder/BuildItem';
 import { SitePreviewFrame } from '../ui/SitePreviewFrame';
 import { ProjectCaseDrawer, type ProjectCaseStudy } from '../ui/ProjectCaseDrawer';
-import { ArrowUpRight, Bot, ChevronDown, Gamepad2, Play, Quote } from 'lucide-react';
+import { ArrowUpRight, Gamepad2, Play, Quote } from 'lucide-react';
 
 interface PlayableGame {
   id: string;
@@ -65,7 +64,7 @@ const endorsements = [
     company: 'La Fleur',
     location: 'Philippines',
     link: 'https://lafleur.ph',
-    metric: '99.4% Checkout Uptime',
+    metric: '99.4% checkout uptime',
   },
   {
     lead: 'I really like how fast they work and how responsive the communication is.',
@@ -75,7 +74,7 @@ const endorsements = [
     company: 'Meridian Auctions',
     location: 'Germany',
     link: 'https://meridianauctions.com',
-    metric: '0ms Sync Drift / Hardened',
+    metric: 'Zero sync drift',
   },
 ] as const;
 
@@ -114,7 +113,7 @@ const projectVisualMeta: Record<
   'Meridian Auctions': {
     tags: ['Full-Stack', 'Live Bidding', 'Security Audit', 'Germany'],
     metricNumber: '0ms',
-    metricLabel: 'Sync Drift / Hardened',
+    metricLabel: 'Sync Drift',
     bars: [70, 75, 85, 90, 96, 100],
   },
 };
@@ -122,7 +121,6 @@ const projectVisualMeta: Record<
 export const Projects: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('projects');
   const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('all');
-  const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectCaseStudy | null>(null);
 
   // Sync hash links for deep links like #testimonials
@@ -201,13 +199,8 @@ export const Projects: React.FC = () => {
     });
   };
 
-  const toggleExpand = (company: string) => {
-    sound.playClick();
-    setExpandedCompany((prev) => (prev === company ? null : company));
-  };
-
   return (
-    <section id="projects" className="relative scroll-mt-[var(--topbar-h)] py-16 md:py-24">
+    <section id="projects" className="relative scroll-mt-[var(--topbar-h)] py-20 md:py-32">
       {/* Historical deep link anchors */}
       <span id="featured" className="pointer-events-none absolute -top-24" aria-hidden="true" />
       <span id="testimonials" className="pointer-events-none absolute -top-24" aria-hidden="true" />
@@ -226,25 +219,25 @@ export const Projects: React.FC = () => {
               label={label}
               title="Commercial platforms & client results"
               build={{ id: 'proj-title', section: 'projects', order: 1 }}
-              meta={`${featured.length} Platforms · ${playableGames.length} Games · ${endorsements.length} Verified Reviews`}
-              description="Production systems engineered for measurable revenue, peak concurrency, and verified client satisfaction."
+              meta={`${featured.length} platforms · ${playableGames.length} games · ${endorsements.length} client reviews`}
+              description="Production systems engineered for measurable revenue, peak concurrency, and reliable delivery."
             />
 
             {/* View Mode Segmented Filter */}
             <BuildItem id="proj-filter-bar" section="projects" order={5} type="stamp" className="shrink-0">
-              <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-2xl border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase sm:rounded-full">
+              <div className="flex shrink-0 flex-wrap items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1 font-sans text-xs sm:rounded-full">
                 <button
                   type="button"
                   onClick={() => {
                     sound.playClick();
                     setViewMode('all');
                   }}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'all'
-                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 transition-all ${viewMode === 'all'
+                      ? 'bg-paper font-medium text-ink shadow-sm'
                       : 'text-fg-dim hover:text-fg'
                     }`}
                 >
-                  01 · All Proof
+                  All ({featured.length + playableGames.length + endorsements.length})
                 </button>
 
                 <button
@@ -253,12 +246,12 @@ export const Projects: React.FC = () => {
                     sound.playClick();
                     setViewMode('platforms');
                   }}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'platforms'
-                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 transition-all ${viewMode === 'platforms'
+                      ? 'bg-paper font-medium text-ink shadow-sm'
                       : 'text-fg-dim hover:text-fg'
                     }`}
                 >
-                  02 · Platforms ({featured.length})
+                  Platforms ({featured.length})
                 </button>
 
                 <button
@@ -267,12 +260,12 @@ export const Projects: React.FC = () => {
                     sound.playClick();
                     setViewMode('games');
                   }}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'games'
-                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 transition-all ${viewMode === 'games'
+                      ? 'bg-paper font-medium text-ink shadow-sm'
                       : 'text-fg-dim hover:text-fg'
                     }`}
                 >
-                  03 · Games ({playableGames.length})
+                  Games ({playableGames.length})
                 </button>
 
                 <button
@@ -281,12 +274,12 @@ export const Projects: React.FC = () => {
                     sound.playClick();
                     setViewMode('endorsements');
                   }}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 transition-all ${viewMode === 'endorsements'
-                      ? 'bg-paper font-semibold text-ink shadow-sm'
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 transition-all ${viewMode === 'endorsements'
+                      ? 'bg-paper font-medium text-ink shadow-sm'
                       : 'text-fg-dim hover:text-fg'
                     }`}
                 >
-                  04 · Endorsements ({endorsements.length})
+                  Reviews ({endorsements.length})
                 </button>
               </div>
             </BuildItem>
@@ -296,19 +289,18 @@ export const Projects: React.FC = () => {
           {(viewMode === 'all' || viewMode === 'platforms') && (
             <div className="mt-10">
               {viewMode === 'all' && (
-                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Part 01 / Production Platforms" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
-                  <span>Part 01 / Production Platforms</span>
-                  <span>Click to inspect stack &amp; telemetry</span>
+                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Production platforms" className="mb-5 flex items-center justify-between border-b border-line pb-3 font-sans text-xs font-medium text-fg-dim">
+                  <span>Production platforms</span>
+                  <span className="text-fg-faint">Click any card for full case study</span>
                 </BuildItem>
               )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {featured.map((item, index) => {
-                  const isExpanded = expandedCompany === item.company;
                   const meta = projectVisualMeta[item.company] || {
                     tags: ['Web Platform', 'Production'],
                     metricNumber: item.stat,
-                    metricLabel: 'Verified Outcome',
+                    metricLabel: 'Outcome',
                     bars: [50, 65, 80, 90, 95, 100],
                   };
                   const quote = clientQuotes[item.company];
@@ -324,10 +316,7 @@ export const Projects: React.FC = () => {
                     >
                       <motion.article
                         variants={itemVariants}
-                        className={`group flex h-full flex-col justify-between rounded-2xl border p-4 transition-all duration-300 sm:p-6 md:p-8 ${isExpanded
-                            ? 'border-white/30 bg-[#12141a]'
-                            : 'border-white/10 bg-[#0c0d11] hover:-translate-y-1 hover:border-white/20'
-                          }`}
+                        className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 sm:p-6 md:p-8"
                       >
                         <div
                           role="button"
@@ -342,57 +331,35 @@ export const Projects: React.FC = () => {
                           }}
                           className="cursor-pointer select-none"
                         >
-                          {/* Top Row: Index + Role + Status */}
+                          {/* Top Row: Index + Live Status */}
                           <div className="flex items-center justify-between gap-4">
-                            <div className="flex items-center gap-2.5">
-                              <span className="tnum font-mono text-2xs text-fg-faint">
-                                {String(index + 1).padStart(2, '0')}
-                              </span>
-                              <span className="h-1 w-1 rounded-full bg-line-strong" />
-                              <span className="font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
-                                {item.role}
-                              </span>
-                            </div>
+                            <span className="tnum font-mono text-xs text-fg-faint">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
 
-                            <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                              {item.status}
+                              Live
                             </span>
                           </div>
 
-                          {/* Middle Row: Company Title + Big Outcome Metric & Telemetry Bars */}
-                          <div className="mt-5 flex items-end justify-between gap-4 border-y border-line py-5">
-                            <div>
-                              <H3 className="text-xl md:text-2xl">
-                                <BuildItem
-                                  as="span"
-                                  id={`proj-title-${index}`}
-                                  section="projects"
-                                  order={11 + index * 10}
-                                  type="typewriter"
-                                  content={item.company}
-                                  className="block"
-                                />
-                              </H3>
-                              <p className="mt-1 font-mono text-xs text-fg-dim">
-                                {meta.metricLabel}:{' '}
-                                <span className="tnum font-semibold text-fg">{meta.metricNumber}</span>
-                              </p>
-                            </div>
-
-                            {/* Signal Bars (Emerald peak indicator) */}
-                            <div className="flex h-9 items-end gap-1.5" aria-hidden="true">
-                              {meta.bars.map((heightPct, barIdx) => (
-                                <div
-                                  key={barIdx}
-                                  style={{ height: `${heightPct}%` }}
-                                  className={`w-1.5 transition-colors duration-200 group-hover:bg-paper ${barIdx === meta.bars.length - 1
-                                      ? 'bg-emerald-400'
-                                      : 'bg-line-strong'
-                                    }`}
-                                />
-                              ))}
-                            </div>
+                          {/* Middle Row: Company Title + Single Outcome Metric */}
+                          <div className="mt-4 pb-5">
+                            <H3 className="text-xl md:text-2xl">
+                              <BuildItem
+                                as="span"
+                                id={`proj-title-${index}`}
+                                section="projects"
+                                order={11 + index * 10}
+                                type="typewriter"
+                                content={item.company}
+                                className="block"
+                              />
+                            </H3>
+                            <p className="mt-1.5 font-sans text-sm text-fg-dim">
+                              {meta.metricLabel}:{' '}
+                              <span className="tnum font-mono font-semibold text-fg">{meta.metricNumber}</span>
+                            </p>
                           </div>
 
                           {/* Live Site Visual Preview */}
@@ -411,96 +378,23 @@ export const Projects: React.FC = () => {
                             section="projects"
                             order={12 + index * 10}
                             type="stamp"
-                            className="mt-4 flex flex-wrap items-center justify-between gap-3"
+                            className="mt-5 flex flex-wrap items-center justify-between gap-3"
                           >
-                            <div className="flex flex-wrap gap-1.5">
-                              {meta.tags.slice(0, 3).map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="border border-line px-2 py-0.5 font-mono text-xs text-fg-dim"
-                                >
-                                  {tag}
-                                </span>
-                              ))}
+                            <div>
                               {quote && (
-                                <span className="inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-950/20 px-2 py-0.5 font-mono text-xs text-emerald-400">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs text-emerald-400">
                                   <Quote size={10} />
-                                  <span>Endorsed</span>
+                                  <span>Client review</span>
                                 </span>
                               )}
                             </div>
 
-                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tracking-wider2 text-emerald-400 uppercase group-hover:text-emerald-300">
-                              <span>Case Study</span>
-                              <ArrowUpRight size={12} />
+                            <span className="inline-flex shrink-0 items-center gap-1 font-sans text-xs font-medium text-emerald-400 group-hover:text-emerald-300">
+                              <span>Case study</span>
+                              <ArrowUpRight size={13} />
                             </span>
                           </BuildItem>
                         </div>
-
-                        {/* Click-to-Reveal Details Drawer */}
-                        <AnimatePresence initial={false}>
-                          {isExpanded && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="mt-5 border-t border-line pt-4">
-                                <p className="text-[0.875rem] leading-relaxed text-fg-muted">
-                                  {item.description}
-                                </p>
-
-                                {/* Embedded Client Endorsement Callout */}
-                                {quote && (
-                                  <div className="mt-4 rounded-lg border border-line-mid bg-panel p-4">
-                                    <div className="flex items-center justify-between gap-2 border-b border-line pb-2 font-mono text-2xs text-emerald-400 uppercase">
-                                      <span className="flex items-center gap-1.5">
-                                        <Quote size={12} />
-                                        <span>Verified Client Endorsement</span>
-                                      </span>
-                                      <span>{quote.author}, {quote.title}</span>
-                                    </div>
-                                    <p className="mt-2 text-[0.85rem] font-medium italic text-fg">
-                                      &ldquo;{quote.lead}&rdquo;
-                                    </p>
-                                    <p className="mt-1 text-2xs leading-relaxed text-fg-dim">
-                                      {quote.body}
-                                    </p>
-                                  </div>
-                                )}
-
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      sound.playClick();
-                                      openAIChat(
-                                        `Can you tell me how Louisse engineered the ${item.company} project and achieved "${item.stat}"?`
-                                      );
-                                    }}
-                                    className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
-                                  >
-                                    <Bot size={13} />
-                                    <span>Ask AI Case Study</span>
-                                  </button>
-
-                                  <a
-                                    href={item.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={() => sound.playClick()}
-                                    className="inline-flex items-center gap-1.5 bg-paper px-3.5 py-1.5 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-fg/90"
-                                  >
-                                    <span>Visit Platform</span>
-                                    <ArrowUpRight size={12} />
-                                  </a>
-                                </div>
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
                       </motion.article>
                     </BuildItem>
                   );
@@ -513,9 +407,9 @@ export const Projects: React.FC = () => {
           {(viewMode === 'all' || viewMode === 'games') && (
             <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
               {viewMode === 'all' && (
-                <BuildItem id="proj-part-2" section="projects" order={58} type="typewriter" content="Part 02 / Playable Browser Games" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
-                  <span>Part 02 / Playable Browser Games</span>
-                  <span>Interactive 3D &amp; Canvas 2D Builds</span>
+                <BuildItem id="proj-part-2" section="projects" order={58} type="typewriter" content="Playable browser games" className="mb-5 flex items-center justify-between border-b border-line pb-3 font-sans text-xs font-medium text-fg-dim">
+                  <span>Playable browser games</span>
+                  <span className="text-fg-faint">Interactive 3D &amp; Canvas 2D builds</span>
                 </BuildItem>
               )}
 
@@ -535,27 +429,21 @@ export const Projects: React.FC = () => {
                       className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/40 sm:p-6 md:p-8"
                     >
                       <div>
-                        {/* Top Row: Index + Genre + Live Playable Status */}
+                        {/* Top Row: Genre + Live Status */}
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-2.5">
-                            <span className="tnum font-mono text-2xs text-fg-faint">
-                              {String(index + 1).padStart(2, '0')}
-                            </span>
-                            <span className="h-1 w-1 rounded-full bg-line-strong" />
-                            <span className="inline-flex items-center gap-1.5 font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
-                              <Gamepad2 size={12} className="text-emerald-400" />
-                              <span>{game.genre}</span>
-                            </span>
-                          </div>
+                          <span className="inline-flex items-center gap-1.5 font-sans text-xs text-fg-dim">
+                            <Gamepad2 size={13} className="text-emerald-400" />
+                            <span>{game.genre}</span>
+                          </span>
 
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 px-2.5 py-0.5 font-mono text-2xs tracking-wider2 text-emerald-400 uppercase">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
                             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                            Playable Live
+                            Live
                           </span>
                         </div>
 
-                        {/* Title + Mode Bar */}
-                        <div className="mt-5 border-y border-line py-5">
+                        {/* Title + 1-line Pitch */}
+                        <div className="mt-4 pb-5">
                           <H3 className="text-xl md:text-2xl">
                             <BuildItem
                               as="span"
@@ -567,11 +455,8 @@ export const Projects: React.FC = () => {
                               className="block"
                             />
                           </H3>
-                          <p className="mt-1 font-mono text-xs text-emerald-400/90">
-                            {game.subtitle} &middot; <span className="text-fg-dim">{game.mode}</span>
-                          </p>
-                          <p className="mt-3 text-[0.875rem] leading-relaxed text-fg-muted">
-                            {game.description}
+                          <p className="mt-1.5 font-sans text-sm text-fg-dim">
+                            {game.subtitle} &middot; {game.mode}
                           </p>
                         </div>
 
@@ -584,64 +469,39 @@ export const Projects: React.FC = () => {
                           allowEmbed
                           ctaLabel="Full Screen"
                         />
-
-                        {/* Highlights */}
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {game.highlights.map((highlight) => (
-                            <span
-                              key={highlight}
-                              className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-2xs text-fg-dim"
-                            >
-                              {highlight}
-                            </span>
-                          ))}
-                        </div>
                       </div>
 
-                      {/* Footer: Tech + Play CTA */}
-                      <div className="mt-6 flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex flex-wrap gap-1.5">
-                          {game.tech.map((t) => (
-                            <span
-                              key={t}
-                              className="border border-line px-2 py-0.5 font-mono text-2xs text-fg-faint"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
+                      {/* Footer: Case Study + Play CTA */}
+                      <div className="mt-6 flex items-center justify-between gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => openGameCaseStudy(game)}
+                          className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 font-sans text-xs font-medium text-fg-dim transition-colors hover:text-fg"
+                        >
+                          <span>Case study</span>
+                          <ArrowUpRight size={13} />
+                        </button>
 
-                        <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
-                          <button
-                            type="button"
-                            onClick={() => openGameCaseStudy(game)}
-                            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 font-mono text-2xs tracking-wider2 text-fg-dim uppercase transition-colors hover:text-fg"
+                        <BuildItem
+                          as="span"
+                          id={`proj-game-cta-${index}`}
+                          section="projects"
+                          order={62 + index * 10}
+                          type="stamp"
+                          className="inline-flex"
+                        >
+                          <a
+                            href={game.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => sound.playClick()}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-emerald-400 px-4 py-2 font-sans text-xs font-semibold text-ink transition-colors hover:bg-emerald-300"
                           >
-                            <span>Case Study</span>
-                            <ArrowUpRight size={11} />
-                          </button>
-
-                          <BuildItem
-                            as="span"
-                            id={`proj-game-cta-${index}`}
-                            section="projects"
-                            order={62 + index * 10}
-                            type="stamp"
-                            className="inline-flex"
-                          >
-                            <a
-                              href={game.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => sound.playClick()}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-colors hover:bg-emerald-300"
-                            >
-                              <Play size={11} className="fill-current" />
-                              <span>Play Game</span>
-                              <ArrowUpRight size={12} />
-                            </a>
-                          </BuildItem>
-                        </div>
+                            <Play size={11} className="fill-current" />
+                            <span>Play game</span>
+                            <ArrowUpRight size={13} />
+                          </a>
+                        </BuildItem>
                       </div>
                     </motion.article>
                   </BuildItem>
@@ -654,9 +514,9 @@ export const Projects: React.FC = () => {
           {(viewMode === 'all' || viewMode === 'endorsements') && (
             <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
               {viewMode === 'all' && (
-                <BuildItem id="proj-part-3" section="projects" order={98} type="typewriter" content="Part 03 / Client Endorsements" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-mono text-2xs tracking-wider2 text-fg-faint uppercase">
-                  <span>Part 03 / Client Endorsements</span>
-                  <span>Direct client testimonials &amp; verified reviews</span>
+                <BuildItem id="proj-part-3" section="projects" order={98} type="typewriter" content="Client reviews" className="mb-5 flex items-center justify-between border-b border-line pb-3 font-sans text-xs font-medium text-fg-dim">
+                  <span>Client reviews</span>
+                  <span className="text-fg-faint">Direct feedback from shipped engagements</span>
                 </BuildItem>
               )}
 
@@ -681,7 +541,7 @@ export const Projects: React.FC = () => {
                               {String(index + 1).padStart(2, '0')}
                             </span>
                             <span className="h-1 w-1 rounded-full bg-line-strong" />
-                            <span className="font-mono text-2xs text-emerald-400 uppercase tracking-wider2">
+                            <span className="font-sans text-xs font-medium text-emerald-400">
                               {item.metric}
                             </span>
                           </div>
@@ -714,15 +574,15 @@ export const Projects: React.FC = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => sound.playClick()}
-                            className="inline-flex items-center gap-1 font-mono text-2xs text-fg-dim uppercase transition-colors hover:text-fg"
+                            className="inline-flex items-center gap-1 font-sans text-xs font-medium text-fg-dim transition-colors hover:text-fg"
                           >
                             <span>Visit</span>
-                            <ArrowUpRight size={11} />
+                            <ArrowUpRight size={12} />
                           </a>
 
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-line-mid bg-ink px-2.5 py-0.5 font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                            Verified
+                            Client review
                           </span>
                         </div>
                       </figcaption>

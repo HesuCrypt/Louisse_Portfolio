@@ -26,7 +26,7 @@ export const Capabilities: React.FC = () => {
     skills.find((group) => group.category === activeCategory) || skills[0];
 
   return (
-    <section id="capabilities" className="scroll-mt-[var(--topbar-h)] py-16 md:py-24">
+    <section id="capabilities" className="scroll-mt-[var(--topbar-h)] py-20 md:py-32">
       <Container>
         <motion.div
           variants={containerVariants}
@@ -46,7 +46,7 @@ export const Capabilities: React.FC = () => {
 
             {/* Clean Rounded-Pill View Switcher */}
             <BuildItem id="cap-view-switcher" section="capabilities" order={2} type="stamp" className="shrink-0">
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase">
+            <div className="flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 font-sans text-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -55,11 +55,11 @@ export const Capabilities: React.FC = () => {
                 }}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 transition-all ${
                   activeView === 'packages'
-                    ? 'bg-paper font-semibold text-ink shadow-sm'
+                    ? 'bg-paper font-medium text-ink shadow-sm'
                     : 'text-fg-dim hover:text-fg'
                 }`}
               >
-                01 &middot; Packages (5)
+                Packages (5)
               </button>
 
               <button
@@ -70,11 +70,11 @@ export const Capabilities: React.FC = () => {
                 }}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 transition-all ${
                   activeView === 'stack'
-                    ? 'bg-paper font-semibold text-ink shadow-sm'
+                    ? 'bg-paper font-medium text-ink shadow-sm'
                     : 'text-fg-dim hover:text-fg'
                 }`}
               >
-                02 &middot; Tech Stack
+                Tech Stack
               </button>
             </div>
             </BuildItem>
@@ -118,11 +118,11 @@ export const Capabilities: React.FC = () => {
                                 TIER 0{idx + 1}
                               </span>
                               {pack.popular ? (
-                                <span className="rounded-full bg-paper px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider2 text-ink uppercase">
-                                  Most Popular
+                                <span className="rounded-full bg-paper px-2.5 py-0.5 font-sans text-xs font-semibold text-ink">
+                                  Most popular
                                 </span>
                               ) : pack.isFlagship ? (
-                                <span className="rounded-full border border-line-strong px-2.5 py-0.5 font-mono text-xs tracking-wider2 text-fg uppercase">
+                                <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-sans text-xs font-medium text-fg">
                                   Flagship OS / AI
                                 </span>
                               ) : (
@@ -211,13 +211,13 @@ export const Capabilities: React.FC = () => {
                                 sound.playClick();
                                 scrollToSection('contact');
                               }}
-                              className={`flex-1 cursor-pointer rounded-xl py-2.5 font-mono text-xs font-semibold tracking-wider2 uppercase transition-colors ${
+                              className={`flex-1 cursor-pointer rounded-full py-2.5 font-sans text-xs font-semibold transition-colors ${
                                 pack.popular
                                   ? 'bg-paper text-ink hover:bg-fg/90'
-                                  : 'border border-line-mid bg-ink text-fg hover:border-paper'
+                                  : 'border border-white/15 bg-white/[0.04] text-fg hover:border-white/30 hover:bg-white/[0.08]'
                               }`}
                             >
-                              Select Tier
+                              Select tier
                             </button>
                             <button
                               type="button"
@@ -227,7 +227,7 @@ export const Capabilities: React.FC = () => {
                                   `Tell me about the ${pack.title} (${priceDisplay}) and if it fits my project.`
                                 );
                               }}
-                              className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-line-mid px-3 py-2.5 font-mono text-xs text-fg-dim uppercase hover:border-paper hover:text-fg"
+                              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-2.5 font-sans text-xs font-medium text-fg-dim transition-colors hover:border-white/30 hover:text-fg"
                             >
                               <Bot size={13} />
                               <span>Ask AI</span>
@@ -250,7 +250,7 @@ export const Capabilities: React.FC = () => {
                           <span className="tnum font-mono text-xs text-fg-dim">
                             TIER 06
                           </span>
-                          <span className="rounded-full border border-emerald-500/40 bg-emerald-950/20 px-2.5 py-0.5 font-mono text-xs text-emerald-400 uppercase">
+                          <span className="rounded-full border border-emerald-500/30 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
                             Enterprise / Bespoke
                           </span>
                         </div>
@@ -307,9 +307,9 @@ export const Capabilities: React.FC = () => {
                             sound.playClick();
                             scrollToSection('contact');
                           }}
-                          className="flex-1 cursor-pointer rounded-xl border border-line-mid bg-ink py-2.5 font-mono text-xs font-semibold tracking-wider2 text-fg uppercase hover:border-paper"
+                          className="flex-1 cursor-pointer rounded-full border border-white/15 bg-white/[0.04] py-2.5 font-sans text-xs font-semibold text-fg transition-colors hover:border-white/30 hover:bg-white/[0.08]"
                         >
-                          Inquire Custom
+                          Inquire custom
                         </button>
                         <button
                           type="button"
@@ -319,7 +319,7 @@ export const Capabilities: React.FC = () => {
                               'Can you help me design a custom scope or dedicated retainer for my project?'
                             );
                           }}
-                          className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-line-mid px-3 py-2.5 font-mono text-xs text-fg-dim uppercase hover:border-paper hover:text-fg"
+                          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-2.5 font-sans text-xs font-medium text-fg-dim transition-colors hover:border-white/30 hover:text-fg"
                         >
                           <Bot size={13} />
                           <span>Ask AI</span>
@@ -328,16 +328,17 @@ export const Capabilities: React.FC = () => {
                     </BuildItem>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border border-line bg-panel p-4">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
                     <p className="text-xs text-fg-muted">
-                      Need custom add-ons (AI Chatbot, Headless CMS, n8n Automation) or an interactive quote builder?
+                      Need custom add-ons (AI chatbot, headless CMS, n8n automation) or an interactive quote builder?
                     </p>
                     <Button
                       variant="secondary"
                       onClick={() => pushRoute('/services')}
+                      className="rounded-full font-sans text-xs font-medium"
                       icon={<ArrowUpRight size={13} />}
                     >
-                      Interactive Quote Calculator
+                      Interactive quote calculator
                     </Button>
                   </div>
                 </motion.div>

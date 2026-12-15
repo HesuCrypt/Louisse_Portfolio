@@ -104,7 +104,7 @@ export const Experience: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="experience" className="scroll-mt-[var(--topbar-h)] py-16 md:py-24">
+    <section id="experience" className="scroll-mt-[var(--topbar-h)] py-20 md:py-32">
       <Container>
         <motion.div
           variants={containerVariants}
@@ -195,14 +195,14 @@ export const Experience: React.FC = () => {
                           className="font-sans text-base sm:text-lg font-semibold tracking-tight text-white"
                         />
                         {job.type ? (
-                          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-fg-muted uppercase">
+                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-sans text-xs text-fg-muted">
                             {job.type}
                           </span>
                         ) : null}
                       </div>
 
                       {job.highlight && (
-                        <p className="font-mono text-xs leading-relaxed text-emerald-400">
+                        <p className="font-sans text-xs leading-relaxed text-emerald-400">
                           &bull; {job.highlight}
                         </p>
                       )}

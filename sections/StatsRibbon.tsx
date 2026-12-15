@@ -13,19 +13,19 @@ interface Stat {
 const stats: Stat[] = [
   {
     id: 'stats-conversion',
-    label: 'Conversion Surge',
-    caption: 'Online sales lift · ISSY Cosmetics',
+    label: 'Conversion lift',
+    caption: 'Online sales growth · ISSY Cosmetics',
     format: (p) => `+${Math.round(p * 170)}%`,
   },
   {
     id: 'stats-players',
-    label: 'Peak Concurrency',
-    caption: 'Players at once · Fruit Jam launch',
+    label: 'Peak concurrency',
+    caption: 'Simultaneous players · Fruit Jam',
     format: (p) => `${(p * 3.4).toFixed(1)}K+`,
   },
   {
     id: 'stats-traffic',
-    label: 'Campaign Traffic',
+    label: 'Campaign traffic',
     caption: 'Requests in 72h · zero downtime',
     format: (p) => `${Math.round(p * 120)}K+`,
   },
@@ -55,13 +55,13 @@ export const StatsRibbon: React.FC = () => {
               >
                 {({ progress }) => (
                   <>
-                    <p className="font-mono text-xs tracking-wider2 text-emerald-400 uppercase">
+                    <p className="font-sans text-xs font-medium text-emerald-400">
                       {stat.label}
                     </p>
-                    <p className="tnum mt-3 font-mono text-4xl font-bold tracking-[-0.03em] text-fg md:text-5xl">
+                    <p className="tnum mt-2.5 font-sans text-4xl font-semibold tracking-[-0.03em] text-fg md:text-5xl">
                       {stat.format(progress)}
                     </p>
-                    <p className="mt-2 font-mono text-xs text-fg-muted">{stat.caption}</p>
+                    <p className="mt-2 font-sans text-xs text-fg-muted">{stat.caption}</p>
                   </>
                 )}
               </BuildItem>

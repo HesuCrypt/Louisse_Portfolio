@@ -236,10 +236,10 @@ export const BuilderCursor: React.FC = () => {
             <button
               type="button"
               onClick={skipAll}
-              className="flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-black/80 px-3 py-1.5 font-mono text-[11px] tracking-wider text-white/80 uppercase backdrop-blur-md transition-colors hover:border-emerald-400 hover:text-emerald-300"
+              className="flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-black/80 px-3.5 py-1.5 font-sans text-xs font-medium text-white/85 backdrop-blur-md transition-colors hover:border-emerald-400 hover:text-emerald-300"
             >
               <FastForward size={12} className="text-emerald-400" />
-              <span>[ Skip Build (ESC) ]</span>
+              <span>Skip intro</span>
             </button>
           )}
         </div>

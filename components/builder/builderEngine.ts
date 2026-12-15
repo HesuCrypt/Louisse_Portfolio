@@ -764,15 +764,18 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
       h.onSection(currentSection);
     }
 
+    const sectionSpeed =
+      currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.45;
+
     if (isNewSection) {
-      await transitionToNextSection(token, node, true, speed);
+      await transitionToNextSection(token, node, true, sectionSpeed);
       if (token.cancelled) break;
     } else if (!isElementInComfortableViewport(node)) {
-      await transitionToNextSection(token, node, false, speed);
+      await transitionToNextSection(token, node, false, sectionSpeed);
       if (token.cancelled) break;
     }
 
-    await build(token, h, next, node);
+    await build(token, { ...h, speed: sectionSpeed }, next, node);
     if (token.cancelled) break;
     finish(next, h);
   }

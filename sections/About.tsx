@@ -65,7 +65,7 @@ export const About: React.FC = () => {
   };
 
   return (
-    <section id="about" className="scroll-mt-[var(--topbar-h)] py-16 md:py-24">
+    <section id="about" className="scroll-mt-[var(--topbar-h)] py-20 md:py-32">
       <Container>
         <motion.div
           variants={containerVariants}
@@ -101,24 +101,12 @@ export const About: React.FC = () => {
                       className="h-full w-full object-cover object-center grayscale contrast-[1.08] transition-transform duration-500 hover:scale-[1.02]"
                       loading="lazy"
                     />
-                    {/* HUD Corner Overlay */}
-                    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 font-mono text-xs tracking-wider2 text-fg/80 uppercase">
-                      <div className="flex justify-between">
-                        <span className="rounded bg-ink/80 px-2 py-0.5 backdrop-blur-sm">
-                          ID // L.BERTILLO
-                        </span>
-                        <span className="rounded bg-ink/80 px-2 py-0.5 text-emerald-400 backdrop-blur-sm">
-                          ● ACTIVE
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="rounded bg-ink/80 px-2 py-0.5 backdrop-blur-sm">
-                          IT OFFICER · AI &amp; WEB
-                        </span>
-                        <span className="rounded bg-ink/80 px-2 py-0.5 backdrop-blur-sm">
-                          PH · UTC+8
-                        </span>
-                      </div>
+                    {/* Single Calm Location Pill */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-between p-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-ink/80 px-3 py-1 font-sans text-xs font-medium text-fg backdrop-blur-md">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        Manila &middot; Remote
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -134,7 +122,7 @@ export const About: React.FC = () => {
                       content="Louisse Dominique Bertillo"
                       className="font-sans text-sm font-medium text-fg"
                     />
-                    <p className="font-mono text-2xs text-fg-dim">Full-Stack Web &amp; AI Engineer</p>
+                    <p className="font-sans text-xs text-fg-dim">Full-stack web &amp; AI engineer</p>
                   </div>
                   <div className="flex gap-2">
                     <BuildItem
@@ -147,8 +135,8 @@ export const About: React.FC = () => {
                     >
                       <Button
                         onClick={() => scrollToSection('contact')}
-                        className="px-3 py-2 text-2xs"
-                        icon={<ArrowUpRight size={12} />}
+                        className="rounded-full px-4 py-2 font-sans text-xs font-medium"
+                        icon={<ArrowUpRight size={13} />}
                       >
                         Hire
                       </Button>
@@ -171,18 +159,18 @@ export const About: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                   <div className="flex items-center gap-2.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                    <span className="font-mono text-2xs tracking-label text-fg uppercase">
-                      Interactive AI Automation Architecture
+                    <span className="font-sans text-xs font-medium text-fg">
+                      AI Automation Architecture
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={runPipelineSimulation}
                     disabled={simulating}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-ink px-3 py-1 font-mono text-2xs tracking-wider2 text-fg uppercase transition-colors hover:border-paper hover:bg-paper hover:text-ink disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-sans text-xs font-medium text-fg transition-colors hover:border-white/30 hover:bg-white/[0.1] disabled:opacity-50"
                   >
-                    <Zap size={11} className={simulating ? 'text-emerald-400' : ''} />
-                    <span>{simulating ? 'Simulating Flow…' : 'Simulate Pipeline'}</span>
+                    <Zap size={12} className={simulating ? 'text-emerald-400' : ''} />
+                    <span>{simulating ? 'Simulating flow…' : 'Simulate pipeline'}</span>
                   </button>
                 </div>
 
@@ -221,7 +209,7 @@ export const About: React.FC = () => {
                             />
                           </div>
                           <p className="mt-2 font-sans text-sm font-semibold text-fg">{node.title}</p>
-                          <p className="mt-0.5 font-mono text-xs text-fg-dim">{node.sub}</p>
+                          <p className="mt-0.5 font-sans text-xs text-fg-dim">{node.sub}</p>
                         </button>
                       </BuildItem>
                     );
@@ -233,14 +221,14 @@ export const About: React.FC = () => {
                   <div className="flex items-start gap-2.5">
                     <Sparkles size={14} className="mt-0.5 shrink-0 text-fg-dim" />
                     <p className="text-sm leading-relaxed text-fg-muted">
-                      <strong className="font-mono text-xs uppercase text-fg mr-2">
-                        [{pipelineNodes[activeNode].title}]:
+                      <strong className="mr-2 font-sans text-xs font-semibold text-fg">
+                        {pipelineNodes[activeNode].title}:
                       </strong>
                       {pipelineNodes[activeNode].detail}
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono text-xs tracking-wider2 text-emerald-400 uppercase font-semibold">
-                    Latency &lt; 120ms
+                  <span className="shrink-0 font-mono text-xs font-medium text-emerald-400">
+                    &lt; 120ms latency
                   </span>
                 </div>
               </BuildItem>

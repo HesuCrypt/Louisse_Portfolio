@@ -5,10 +5,14 @@ import { CyberOrb } from '../ui/CyberOrb';
 import { profile } from '../data/profile';
 import { scrollToSection } from '../utils/routing';
 import { sound } from '../utils/sound';
-import { ArrowUpRight, ArrowRight, Download } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Cpu, Download, Globe, Sparkles } from 'lucide-react';
 import { BuildItem } from '../components/builder/BuildItem';
 
-const heroStackPills = ['React / Next.js', 'Tailwind CSS', 'Shopify', 'Supabase', 'n8n & AI'];
+const heroPillars = [
+  { label: 'Websites & Storefronts', target: 'projects', icon: Globe },
+  { label: 'AI Workflows & Agents', target: 'capabilities', icon: Cpu },
+  { label: 'Interactive Products', target: 'projects', icon: Sparkles },
+] as const;
 
 const HEADING_1 = 'Websites that convert.';
 const HEADING_2 = 'AI systems that scale.';
@@ -65,8 +69,8 @@ export const Hero: React.FC = () => {
         </div>
 
         {/* Hero Main Content Row */}
-        <div className="grid grid-cols-1 items-center gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-8 lg:py-20 xl:py-24">
-          {/* Left Column: Headline, Subtext, CTAs, Stack */}
+        <div className="grid grid-cols-1 items-center gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24 xl:py-28">
+          {/* Left Column: Headline, Subtext, CTAs */}
           <div className="lg:col-span-7 xl:col-span-7">
             <h1 className="font-sans text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.06] font-bold tracking-[-0.035em] text-fg">
               <BuildItem
@@ -96,9 +100,9 @@ export const Hero: React.FC = () => {
               section="hero"
               order={42}
               type="frame"
-              className="mt-6 max-w-[50ch] text-[1rem] leading-[1.68] text-fg-muted md:text-[1.08rem]"
+              className="mt-6 max-w-[46ch] text-[1rem] leading-[1.7] text-fg-muted md:text-[1.08rem]"
             >
-              {profile.hero.subtext}
+              I help founders and businesses build fast websites, storefronts, and AI workflows that bring in customers, save hours of manual work, and grow without headaches.
             </BuildItem>
 
             {/* Primary Action Row: each control is stamped in turn */}
@@ -164,41 +168,42 @@ export const Hero: React.FC = () => {
                   href="/resume.pdf"
                   download="Louisse_Dominique_Bertillo_Resume.pdf"
                   onClick={() => sound.playClick()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 font-mono text-2xs tracking-wider2 text-fg-muted uppercase shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16)] backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/[0.1] hover:text-fg active:scale-[0.97]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 font-sans text-xs font-medium text-fg-muted shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16)] backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/[0.1] hover:text-fg active:scale-[0.97]"
                 >
-                  <Download size={11} />
+                  <Download size={12} />
                   <span>Resume</span>
                 </a>
               </BuildItem>
             </div>
 
-            {/* Stack row: label, then each badge stamped left to right */}
+            {/* Interactive Pillar Pills (replaces redundant stack row) */}
             <div className="mt-8 flex flex-wrap items-center gap-2">
-              <BuildItem
-                as="span"
-                id="hero-stack-label"
-                section="hero"
-                order={60}
-                type="stamp"
-                className="mr-1.5 inline-flex font-mono text-xs tracking-wider text-fg-dim uppercase"
-              >
-                Stack:
-              </BuildItem>
-              {heroStackPills.map((tech, index) => (
-                <BuildItem
-                  as="span"
-                  key={tech}
-                  id={`hero-stack-${index}`}
-                  section="hero"
-                  order={61 + index}
-                  type="stamp"
-                  className="inline-flex"
-                >
-                  <span className="rounded-full border border-line-mid bg-panel/70 px-3.5 py-1.5 font-mono text-xs text-fg-muted transition-colors hover:border-line-strong hover:text-fg">
-                    {tech}
-                  </span>
-                </BuildItem>
-              ))}
+              {heroPillars.map((pillar, index) => {
+                const Icon = pillar.icon;
+                return (
+                  <BuildItem
+                    as="span"
+                    key={pillar.label}
+                    id={`hero-pillar-${index}`}
+                    section="hero"
+                    order={60 + index}
+                    type="stamp"
+                    className="inline-flex"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        scrollToSection(pillar.target);
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-sans text-xs text-fg-muted transition-all duration-200 hover:border-emerald-400/40 hover:bg-emerald-950/20 hover:text-fg active:scale-[0.97]"
+                    >
+                      <Icon size={12} className="text-emerald-400" />
+                      <span>{pillar.label}</span>
+                    </button>
+                  </BuildItem>
+                );
+              })}
             </div>
           </div>
 

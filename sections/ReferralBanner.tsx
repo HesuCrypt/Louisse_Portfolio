@@ -70,7 +70,7 @@ export const ReferralBanner: React.FC = () => {
   };
 
   return (
-    <section id="referral" className="py-12 md:py-16">
+    <section id="referral" className="py-20 md:py-28">
       <Container>
         <motion.div
           variants={containerVariants}
@@ -99,10 +99,10 @@ export const ReferralBanner: React.FC = () => {
                   section="referral"
                   order={2}
                   type="stamp"
-                  className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-2xs tracking-wider2 text-emerald-300 uppercase"
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-sans text-xs font-medium text-emerald-300"
                 >
                   <Handshake size={12} />
-                  <span>Partner &amp; Agency Referral Program</span>
+                  <span>Partner &amp; agency referral</span>
                 </BuildItem>
 
                 <h2 className="mt-4 max-w-[22ch] font-sans text-2xl leading-[1.12] font-semibold tracking-[-0.03em] text-fg sm:text-3xl md:text-4xl">
@@ -166,9 +166,9 @@ export const ReferralBanner: React.FC = () => {
                         sound.playClick();
                         scrollToSection('contact');
                       }}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-paper px-4 py-2.5 font-mono text-2xs font-semibold tracking-wider2 text-ink uppercase transition-transform hover:scale-[1.02]"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-paper px-5 py-2.5 font-sans text-xs font-semibold text-ink transition-transform hover:scale-[1.02]"
                     >
-                      <span>Introduce a Client</span>
+                      <span>Introduce a client</span>
                       <ArrowUpRight size={13} />
                     </button>
                   </BuildItem>
@@ -176,10 +176,10 @@ export const ReferralBanner: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleCopyReferral}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-mid bg-ink px-4 py-2.5 font-mono text-2xs tracking-wider2 text-fg-muted uppercase transition-colors hover:border-paper hover:text-fg"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 font-sans text-xs font-medium text-fg-muted transition-colors hover:border-white/30 hover:text-fg"
                   >
                     {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                    <span>{copied ? 'Link Copied' : 'Copy Partner Link'}</span>
+                    <span>{copied ? 'Link copied' : 'Copy partner link'}</span>
                   </button>
                 </div>
               </div>
@@ -194,12 +194,12 @@ export const ReferralBanner: React.FC = () => {
                   className="rounded-xl border border-line-mid bg-ink/90 p-5 sm:p-6"
                 >
                   <div className="flex items-center justify-between border-b border-line pb-3">
-                    <span className="flex items-center gap-2 font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
+                    <span className="flex items-center gap-2 font-sans text-xs font-medium text-fg-dim">
                       <Calculator size={13} className="text-emerald-400" />
-                      <span>Interactive Commission Estimator</span>
+                      <span>Commission estimator</span>
                     </span>
-                    <span className="font-mono text-[10px] text-fg-faint uppercase">
-                      Select Tier
+                    <span className="font-sans text-xs text-fg-faint">
+                      Select tier
                     </span>
                   </div>
 

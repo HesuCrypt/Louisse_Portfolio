@@ -120,13 +120,8 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute }) => {
             <span className="grid h-8 w-8 place-items-center rounded-md border border-line-strong bg-panel font-mono text-2xs leading-none font-semibold text-fg transition-colors group-hover:border-paper group-hover:bg-paper group-hover:text-ink">
               LB
             </span>
-            <span className="flex items-center gap-2">
-              <span className="font-sans text-sm font-medium tracking-[-0.02em] text-fg">
-                Louisse Bertillo
-              </span>
-              <span className="hidden rounded border border-line-mid bg-panel px-1.5 py-0.5 font-mono text-[10px] tracking-wider2 text-fg-dim uppercase sm:inline-block">
-                WEB // AI
-              </span>
+            <span className="font-sans text-sm font-medium tracking-[-0.02em] text-fg">
+              Louisse Bertillo
             </span>
           </button>
 
@@ -183,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute }) => {
             <button
               type="button"
               onClick={handleQuoteClick}
-              className="hidden cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-panel px-4 py-2 font-sans text-xs font-medium text-fg transition-all duration-200 hover:border-paper hover:bg-paper hover:text-ink xl:inline-flex"
+              className="hidden cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 font-sans text-xs font-medium text-fg shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16)] backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-paper hover:text-ink active:scale-[0.97] xl:inline-flex"
             >
               <span>Start a Project</span>
               <ArrowUpRight size={13} />
