@@ -334,6 +334,7 @@ export const Projects: React.FC = () => {
                             url={item.link}
                             subtitle={meta.metricLabel}
                             badge={item.status}
+                            mobilePreview={item.company === 'Fruit Jam'}
                             ctaLabel="Visit"
                           />
 

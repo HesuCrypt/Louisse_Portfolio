@@ -45,6 +45,7 @@ export const Capabilities: React.FC = () => {
             />
 
             {/* Clean Rounded-Pill View Switcher */}
+            <BuildItem id="cap-view-switcher" section="capabilities" order={2} type="stamp" className="shrink-0">
             <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-line-mid bg-panel/80 p-1 font-mono text-2xs uppercase">
               <button
                 type="button"
@@ -76,6 +77,7 @@ export const Capabilities: React.FC = () => {
                 02 &middot; Tech Stack
               </button>
             </div>
+            </BuildItem>
           </div>
 
           <div className="mt-10">

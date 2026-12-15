@@ -59,6 +59,31 @@ const toDoc = (vx: number, vy: number): Point => ({
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Pauses execution while the browser tab is hidden (`document.hidden`) so the
+ * cursors never build elements in the background when the user isn't looking.
+ */
+function waitUntilTabVisible(token: CancelToken): Promise<void> {
+  if (typeof document === 'undefined' || !document.hidden || token.cancelled) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    let poll: ReturnType<typeof setInterval> | null = null;
+    const done = () => {
+      document.removeEventListener('visibilitychange', onVis);
+      if (poll) clearInterval(poll);
+      resolve();
+    };
+    const onVis = () => {
+      if (!document.hidden || token.cancelled) done();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    poll = setInterval(() => {
+      if (!document.hidden || token.cancelled) done();
+    }, 200);
+  });
+}
+
 function compareElements(a: BuildElement, b: BuildElement): number {
   const sa = SECTION_ORDER.indexOf(a.sectionId);
   const sb = SECTION_ORDER.indexOf(b.sectionId);
@@ -715,8 +740,29 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
 
   let currentSection: BuilderSection | null = null;
   const claimedIds = new Set<string>();
+  let activeScroll: Promise<void> | null = null;
+
+  const ensureInView = async (node: HTMLElement, isNewSection: boolean) => {
+    await waitUntilTabVisible(token);
+    if (token.cancelled) return;
+    if (!isNewSection && isElementInComfortableViewport(node)) return;
+    if (activeScroll) {
+      await activeScroll;
+      if (token.cancelled || isElementInComfortableViewport(node)) return;
+    }
+    const p = transitionToNextSection(token, node, isNewSection, speed);
+    activeScroll = p;
+    try {
+      await p;
+    } finally {
+      if (activeScroll === p) activeScroll = null;
+    }
+  };
 
   while (!token.cancelled) {
+    await waitUntilTabVisible(token);
+    if (token.cancelled) break;
+
     const pending = h
       .getElements()
       .filter((e) => !h.isDone(e.id))
@@ -735,7 +781,7 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
     if (token.cancelled) break;
 
     if (anchorNode && anchorNode.isConnected) {
-      await transitionToNextSection(token, anchorNode, isNewSection, speed);
+      await ensureInView(anchorNode, isNewSection);
       if (token.cancelled) break;
     }
 
@@ -746,6 +792,9 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
       };
 
       while (!token.cancelled) {
+        await waitUntilTabVisible(token);
+        if (token.cancelled) break;
+
         const remainingInSection = h
           .getElements()
           .filter((e) => e.sectionId === sectionId && !h.isDone(e.id))
@@ -793,6 +842,10 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
             finish(target, workerHooks);
             continue;
           }
+
+          // Keep tall sections (Projects, Capabilities) smoothly centered in view as cursors advance
+          await ensureInView(node, false);
+          if (token.cancelled) break;
 
           await build(token, workerHooks, target, node);
           if (token.cancelled) break;
