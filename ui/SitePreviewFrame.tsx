@@ -32,7 +32,7 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
   const [isEmbedded, setIsEmbedded] = useState(false);
 
   const cleanDomain = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-  const screenshotUrl = `https://image.thum.io/get/width/1200/crop/750/noanimate/${url}`;
+  const screenshotUrl = `https://image.thum.io/get/width/1200/crop/750/wait/3/noanimate/${url}`;
 
   return (
     <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#07080b] shadow-inner">

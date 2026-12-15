@@ -269,7 +269,8 @@ function smoothScrollToTarget(
 
     const isMobile = window.innerWidth < 768;
     const rect = element.getBoundingClientRect();
-    const targetOffset = isMobile ? window.innerHeight * 0.32 : window.innerHeight * 0.45;
+    // Align near upper-quarter so tall cards (up to ~550px) fit completely on screen
+    const targetOffset = isMobile ? window.innerHeight * 0.2 : window.innerHeight * 0.22;
     const targetY = Math.max(0, window.scrollY + rect.top - targetOffset);
 
     // If already in comfortable view, don't scroll unnecessarily
@@ -743,9 +744,14 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
   const claimedIds = new Set<string>();
   let activeScroll: Promise<void> | null = null;
 
-  const ensureInView = async (node: HTMLElement, isNewSection: boolean) => {
+  const ensureInView = async (node: HTMLElement, isNewSection: boolean, isFrame = false) => {
     await waitUntilTabVisible(token);
     if (token.cancelled) return;
+    // Within a section, only scroll for new frames or if an element is below the fold — never bounce UP for child items
+    const rect = node.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const isBelowFold = rect.bottom > vh * 0.94;
+    if (!isNewSection && !isFrame && !isBelowFold) return;
     if (!isNewSection && isElementInComfortableViewport(node)) return;
     if (activeScroll) {
       await activeScroll;
@@ -830,8 +836,24 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
             continue;
           }
         } else {
-          // Once the frame is snapped, Copywriter & Systems (and Architect) finish the card's text & tags together
-          target = unclaimed.find((e) => roleMatches(role, e)) ?? unclaimed[0];
+          // Strict role ownership within a card/bucket so cursors never pile onto the same tiny element
+          target = unclaimed.find((e) => roleMatches(role, e));
+          if (!target) {
+            // Only help if no other cursor owns that type or this is the final cleanup item
+            const otherRoleOwnsRemaining = unclaimed.some(
+              (e) =>
+                (roleMatches('architect', e) && role !== 'architect') ||
+                (roleMatches('copywriter', e) && role !== 'copywriter') ||
+                (roleMatches('systems', e) && role !== 'systems')
+            );
+            if (!otherRoleOwnsRemaining) {
+              target = unclaimed[0];
+            } else {
+              cursors[role].tool = 'idle';
+              await sleep(30 / speed);
+              continue;
+            }
+          }
         }
 
         if (!target) {
@@ -849,8 +871,8 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
             continue;
           }
 
-          // Keep tall sections (Projects, Capabilities) smoothly centered in view as cursors advance
-          await ensureInView(node, false);
+          // Keep tall sections smoothly advancing downward without bouncing back up
+          await ensureInView(node, false, target.type === 'frame');
           if (token.cancelled) break;
 
           await build(token, workerHooks, target, node);

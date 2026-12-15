@@ -339,22 +339,21 @@ export const Projects: React.FC = () => {
                           />
 
                           {/* Compact Footer Row */}
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                          <BuildItem
+                            id={`proj-tags-${index}`}
+                            section="projects"
+                            order={12 + index * 10}
+                            type="stamp"
+                            className="mt-4 flex flex-wrap items-center justify-between gap-3"
+                          >
                             <div className="flex flex-wrap gap-1.5">
-                              {meta.tags.slice(0, 3).map((tag, tagIndex) => (
-                                <BuildItem
-                                  as="span"
+                              {meta.tags.slice(0, 3).map((tag) => (
+                                <span
                                   key={tag}
-                                  id={`proj-tag-${index}-${tagIndex}`}
-                                  section="projects"
-                                  order={12 + index * 10 + tagIndex}
-                                  type="stamp"
-                                  className="inline-flex"
+                                  className="border border-line px-2 py-0.5 font-mono text-xs text-fg-dim"
                                 >
-                                  <span className="border border-line px-2 py-0.5 font-mono text-xs text-fg-dim">
-                                    {tag}
-                                  </span>
-                                </BuildItem>
+                                  {tag}
+                                </span>
                               ))}
                               {quote && (
                                 <span className="inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-950/20 px-2 py-0.5 font-mono text-xs text-emerald-400">
@@ -368,11 +367,12 @@ export const Projects: React.FC = () => {
                               <span>{isExpanded ? 'Close' : 'Details'}</span>
                               <ChevronDown
                                 size={12}
-                                className={`transition-transform duration-200 ${isExpanded ? 'rotate-180 text-emerald-400' : ''
-                                  }`}
+                                className={`transition-transform duration-200 ${
+                                  isExpanded ? 'rotate-180 text-emerald-400' : ''
+                                }`}
                               />
                             </span>
-                          </div>
+                          </BuildItem>
                         </div>
 
                         {/* Click-to-Reveal Details Drawer */}
