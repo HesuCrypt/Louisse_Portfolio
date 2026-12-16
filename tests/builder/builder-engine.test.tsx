@@ -20,12 +20,17 @@ const boxes: Record<string, { left: number; top: number; width: number; height: 
 function boxFor(el: Element) {
   const id = el.getAttribute('data-build-id');
   const box = (id && boxes[id]) || { left: 0, top: 0, width: 0, height: 0 };
+  const sy = window.scrollY || 0;
+  const top = box.top - sy;
   return {
-    ...box,
+    left: box.left,
+    top,
+    width: box.width,
+    height: box.height,
     right: box.left + box.width,
-    bottom: box.top + box.height,
+    bottom: top + box.height,
     x: box.left,
-    y: box.top,
+    y: top,
     toJSON: () => ({}),
   } as DOMRect;
 }
@@ -99,7 +104,7 @@ describe('cursor builder engine', () => {
     expect(stateOf('a-stat')).toBe('hidden');
   });
 
-  it('autonomously advances through the unbroken tour across sections, auto-scrolling to below-the-fold elements', async () => {
+  it('builds visible elements on load without hijacking scroll, then builds below-the-fold elements on demand when scrolled into view', async () => {
     const seen: string[] = [];
     const observer = new MutationObserver(() => {
       for (const id of ['a-nav', 'a-title', 'a-btn', 'a-stat', 'b-below']) {
@@ -116,11 +121,19 @@ describe('cursor builder engine', () => {
       expect(document.querySelector('[data-cursor-role="copywriter"]')).toBeNull();
     });
 
-    // Entire sequence completes automatically without any user interaction
+    // Visible in-viewport items complete automatically without scrolling
+    await vi.waitFor(() => expect(stateOf('a-stat')).toBe('done'), { timeout: 6000 });
+    expect(seen).toEqual(['a-nav', 'a-title', 'a-btn', 'a-stat']);
+    expect(stateOf('b-below')).toBe('hidden');
+    expect(window.scrollTo).not.toHaveBeenCalled();
+
+    // Simulate visitor scrolling down to bring b-below into the viewport
+    window.scrollY = 4800;
+    window.dispatchEvent(new Event('scroll'));
+
     await vi.waitFor(() => expect(stateOf('b-below')).toBe('done'), { timeout: 6000 });
     observer.disconnect();
 
-    // All elements complete in strict sequential order
     expect(seen).toEqual(['a-nav', 'a-title', 'a-btn', 'a-stat', 'b-below']);
     expect(container.textContent).toContain('Hello world');
     expect(container.querySelector('[data-testid="stat"]')?.textContent).toBe('170');

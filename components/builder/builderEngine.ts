@@ -7,7 +7,6 @@ import {
   type CursorRole,
 } from './builderTypes';
 import type { BuilderAudioApi } from '../../lib/builderAudio';
-import { scrollWithLenis } from '../../ui/SmoothScroll';
 
 /**
  * High-performance single-cursor autonomous build choreography.
@@ -101,67 +100,18 @@ function triggerHaptic(durationMs: number) {
   }
 }
 
-/**
- * Robustly resolve an element's DOM node with a retry/poll window up to `maxWaitMs`.
- * Eliminates silent skips caused by hydration or re-rendering latencies.
- */
-async function resolveElementRef(
-  token: CancelToken,
-  el: BuildElement,
-  maxWaitMs = 300
-): Promise<HTMLElement | null> {
-  if (!el?.ref) return null;
-  const start = now();
-  while (!token.cancelled && now() - start < maxWaitMs) {
-    const node = el.ref.current;
-    if (node && node.isConnected) {
-      return node;
-    }
-    await sleep(16);
-  }
-  const finalNode = el.ref.current;
-  return finalNode && finalNode.isConnected ? finalNode : null;
-}
-
 /* ------------------------------------------------------------------------ */
-/* Gesture Tracking & Idle Watchdog State                                   */
+/* Visitor Scroll Listener (Non-Blocking Cursor Dimming)                    */
 /* ------------------------------------------------------------------------ */
-
-let isUserReading = false;
-let readingIdleTimer: ReturnType<typeof setTimeout> | null = null;
-let resumeResolver: (() => void) | null = null;
-let currentScrollAbort: (() => void) | null = null;
 
 export const initScrollWatchdog = (onUserInterrupt?: () => void): (() => void) => {
   if (typeof window === 'undefined') return () => {};
 
   let touchStartY = 0;
 
-  const handleUserGesture = () => {
-    isUserReading = true;
-    if (currentScrollAbort) {
-      currentScrollAbort();
-      currentScrollAbort = null;
-    }
-    onUserInterrupt?.();
-
-    // Reset countdown on intentional scroll/touch event
-    if (readingIdleTimer) clearTimeout(readingIdleTimer);
-
-    // Agile watchdog: 900ms after user pauses touching/scrolling, resume auto-scroll immediately
-    readingIdleTimer = setTimeout(() => {
-      isUserReading = false;
-      if (resumeResolver) {
-        resumeResolver();
-        resumeResolver = null;
-      }
-    }, 900);
-  };
-
   const wheelHandler = (e: WheelEvent) => {
-    // Filter out trackpad micro-jitter / vibrations
     if (Math.abs(e.deltaY) > 6 || Math.abs(e.deltaX) > 6) {
-      handleUserGesture();
+      onUserInterrupt?.();
     }
   };
 
@@ -173,13 +123,13 @@ export const initScrollWatchdog = (onUserInterrupt?: () => void): (() => void) =
 
   const touchMoveHandler = (e: TouchEvent) => {
     if (e.touches[0] && Math.abs(e.touches[0].clientY - touchStartY) > 10) {
-      handleUserGesture();
+      onUserInterrupt?.();
     }
   };
 
   const keyHandler = (e: KeyboardEvent) => {
     if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space'].includes(e.code)) {
-      handleUserGesture();
+      onUserInterrupt?.();
     }
   };
 
@@ -193,209 +143,90 @@ export const initScrollWatchdog = (onUserInterrupt?: () => void): (() => void) =
     window.removeEventListener('touchstart', touchStartHandler);
     window.removeEventListener('touchmove', touchMoveHandler);
     window.removeEventListener('keydown', keyHandler);
-    if (readingIdleTimer) clearTimeout(readingIdleTimer);
   };
 };
 
 /**
- * Checks if an element is currently visible inside the comfortable viewport area
- * (below the fixed navbar and above the bottom edge), handling tall containers safely.
+ * Returns true if the element is currently visible (or partially visible) in the viewport.
  */
-function isElementInComfortableViewport(node: HTMLElement): boolean {
+function isElementInBuildViewport(node: HTMLElement): boolean {
   if (typeof window === 'undefined') return true;
   const rect = node.getBoundingClientRect();
   const vh = window.innerHeight || 800;
-  const isMobile = window.innerWidth < 768;
-  const minTop = isMobile ? 96 : 84;
-  const maxBottom = isMobile ? vh * 0.9 : vh * 0.94;
-  if (rect.height > maxBottom - minTop) {
-    return rect.top >= minTop && rect.top <= vh * 0.65;
-  }
-  return rect.top >= minTop && rect.bottom <= maxBottom;
+  return rect.top < vh * 0.96 && rect.bottom > 0;
 }
 
 /**
- * Helper: Detects if user manually scrolled the element into view.
+ * Returns true if the visitor has scrolled completely past this element (it sits above the viewport).
  */
-function waitForElementVisible(token: CancelToken, element: HTMLElement): Promise<void> {
+function isElementPassedAbove(node: HTMLElement): boolean {
+  if (typeof window === 'undefined') return false;
+  const rect = node.getBoundingClientRect();
+  return rect.bottom <= -20;
+}
+
+/**
+ * Sleeps cleanly until the visitor scrolls any pending element into the viewport.
+ * Never forces or hijacks the visitor's scroll position.
+ */
+function waitForAnyViewportEntry(token: CancelToken, elements: BuildElement[]): Promise<void> {
   return new Promise((resolve) => {
-    if (token.cancelled || isElementInComfortableViewport(element)) {
+    if (token.cancelled || typeof window === 'undefined') {
+      return resolve();
+    }
+
+    const hasReadyElement = () =>
+      elements.some((el) => {
+        const node = el.ref.current;
+        if (!node || !node.isConnected) return false;
+        return isElementInBuildViewport(node) || isElementPassedAbove(node);
+      });
+
+    if (hasReadyElement()) {
       return resolve();
     }
 
     let observer: IntersectionObserver | null = null;
-    let pollInterval: ReturnType<typeof setInterval> | null = null;
+    let settled = false;
 
     const cleanup = () => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (observer) {
         observer.disconnect();
         observer = null;
       }
-      if (pollInterval) {
-        clearInterval(pollInterval);
-        pollInterval = null;
-      }
       resolve();
     };
+
+    const onScroll = () => {
+      if (token.cancelled || hasReadyElement()) {
+        cleanup();
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
 
     if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
         (entries) => {
-          if (token.cancelled || entries[0]?.isIntersecting) {
+          if (token.cancelled || entries.some((entry) => entry.isIntersecting)) {
             cleanup();
           }
         },
-        { threshold: 0.15 }
+        { rootMargin: '0px 0px -4% 0px', threshold: 0.01 }
       );
-      observer.observe(element);
-    }
-
-    pollInterval = setInterval(() => {
-      if (token.cancelled || isElementInComfortableViewport(element)) {
-        cleanup();
+      for (const el of elements) {
+        const node = el.ref.current;
+        if (node && node.isConnected) {
+          observer.observe(node);
+        }
       }
-    }, 80);
+    }
   });
-}
-
-/**
- * Smooth Camera Glide with Deceleration Settle & Gesture Cancellation.
- */
-function smoothScrollToTarget(
-  token: CancelToken,
-  element: HTMLElement,
-  speed = 1
-): Promise<void> {
-  return new Promise((resolve) => {
-    if (token.cancelled || typeof window === 'undefined') return resolve();
-
-    const isMobile = window.innerWidth < 768;
-    const vh = window.innerHeight || 800;
-    const rect = element.getBoundingClientRect();
-    // Frame sections cleanly just below the fixed header with room for cards below
-    const targetOffset = Math.max(96, isMobile ? vh * 0.16 : vh * 0.16);
-    const targetY = Math.max(0, window.scrollY + rect.top - targetOffset);
-
-    // Never scroll if the target element is already comfortably visible on screen
-    if (isElementInComfortableViewport(element)) {
-      resolve();
-      return;
-    }
-
-    const delta = Math.abs(targetY - window.scrollY);
-    if (delta < 20) return resolve();
-
-    let done = false;
-    let settleTimer: ReturnType<typeof setTimeout> | null = null;
-    let progressCheck: ReturnType<typeof setInterval> | null = null;
-
-    const cleanup = () => {
-      if (done) return;
-      done = true;
-      if (settleTimer) clearTimeout(settleTimer);
-      if (progressCheck) clearInterval(progressCheck);
-      window.removeEventListener('wheel', abortListener);
-      window.removeEventListener('touchmove', abortListener);
-      window.removeEventListener('scroll', onScrollEnd);
-      if (currentScrollAbort === cleanup) currentScrollAbort = null;
-      resolve();
-    };
-
-    const abortListener = () => {
-      isUserReading = true;
-      cleanup();
-    };
-
-    const onScrollEnd = () => {
-      if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = setTimeout(cleanup, 50);
-    };
-
-    // Resolve early only once the smooth scroll actually reaches targetY
-    progressCheck = setInterval(() => {
-      if (Math.abs(window.scrollY - targetY) <= 3) {
-        cleanup();
-      }
-    }, 24);
-
-    currentScrollAbort = cleanup;
-    window.addEventListener('wheel', abortListener, { passive: true });
-    window.addEventListener('touchmove', abortListener, { passive: true });
-    window.addEventListener('scroll', onScrollEnd, { passive: true });
-
-    const scrollDurSec = clamp(delta * 0.00085, 0.72, 1.35) / speed;
-    const usedLenis = scrollWithLenis(targetY, { duration: scrollDurSec });
-    if (!usedLenis) {
-      try {
-        window.scrollTo({
-          top: targetY,
-          behavior: 'smooth',
-        });
-      } catch {
-        window.scrollTo(0, targetY);
-      }
-    }
-
-    // Safety fallback matching the Lenis glide duration
-    const maxDurationMs = usedLenis
-      ? scrollDurSec * 1000
-      : clamp(delta * 0.45, 240, 650) / speed;
-    setTimeout(cleanup, maxDurationMs + 80);
-  });
-}
-
-/**
- * Seamless Section Transition with Guaranteed Auto-Resume:
- * 1. Agile micro-pause (200ms) to allow layout settle without freezing the tour.
- * 2. If already in view, bypasses immediately without delay.
- * 3. If user is touching/reading, races an agile 900ms watchdog with IntersectionObserver.
- * 4. Smoothly glides camera to next element.
- */
-async function transitionToNextSection(
-  token: CancelToken,
-  nextElement: HTMLElement,
-  isNewSection: boolean,
-  speed = 1
-): Promise<void> {
-  if (token.cancelled || typeof window === 'undefined') return;
-
-  // Deliberate breath between sections
-  if (isNewSection) {
-    const readingBufferMs = 300 / speed;
-    const startDwell = now();
-    while (!token.cancelled && now() - startDwell < readingBufferMs) {
-      await waitUntilTabVisible(token);
-      await sleep(20);
-    }
-  }
-
-  if (token.cancelled) return;
-
-  // If already comfortably visible in the viewport, proceed directly with zero scroll
-  if (isElementInComfortableViewport(nextElement)) {
-    return;
-  }
-
-  // If user is actively touching or reading, race:
-  // Option A: 900ms of no touches (Inactivity Watchdog resumes)
-  // Option B: User manually scrolled the element into view
-  if (isUserReading) {
-    const watchdogPromise = new Promise<void>((resolve) => {
-      resumeResolver = resolve;
-    });
-    const manualScrollPromise = waitForElementVisible(token, nextElement);
-
-    await Promise.race([watchdogPromise, manualScrollPromise]);
-    resumeResolver = null;
-  }
-
-  if (token.cancelled) return;
-
-  // Auto-scroll resumes smoothly to the next element
-  await smoothScrollToTarget(token, nextElement, speed);
-
-  // Ultra-crisp settle pause to ensure bounding boxes stabilize
-  await sleep(20 / speed);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -717,9 +548,11 @@ async function build(token: CancelToken, h: EngineHooks, el: BuildElement, node:
 /* ------------------------------------------------------------------------ */
 
 /**
- * Walks every registered element sequentially using a single precision cursor.
- * Ensures each new section is framed in the upper viewport before building starts,
- * pauses automatically when the tab is hidden, and hides the cursor cleanly when done.
+ * Visitor-Driven On-Demand Builder:
+ * - Builds visible elements sequentially in strict section/order priority.
+ * - NEVER hijacks or forces window scrolling.
+ * - Sleeps silently when the visible viewport is built, and wakes up the instant
+ *   the visitor scrolls a new section into view.
  */
 export async function runBuild(token: CancelToken, h: EngineHooks): Promise<boolean> {
   const { cursor } = h;
@@ -737,26 +570,55 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
   await sleep(80 / speed);
 
   let currentSection: BuilderSection | null = null;
+  let wasWaitingForScroll = false;
 
   while (!token.cancelled) {
     await waitUntilTabVisible(token);
     if (token.cancelled) break;
 
-    const next = h
+    const pending = h
       .getElements()
       .filter((e) => !h.isDone(e.id))
-      .sort(compareElements)[0];
-    if (!next) break;
+      .sort(compareElements);
+    if (pending.length === 0) break;
 
-    const node = await resolveElementRef(token, next, 300 / speed);
-    if (token.cancelled) break;
+    // Reveal any elements the visitor already scrolled completely past so scrolling back never shows blanks
+    let nextVisible: { item: BuildElement; node: HTMLElement } | null = null;
+    for (const item of pending) {
+      const node = item.ref.current;
+      if (!node || !node.isConnected) continue;
+      if (isElementPassedAbove(node)) {
+        finish(item, h);
+        continue;
+      }
+      if (isElementInBuildViewport(node)) {
+        nextVisible = { item, node };
+        break;
+      }
+    }
 
-    if (!node || !node.isConnected) {
-      finish(next, h);
+    if (!nextVisible) {
+      // Wait quietly until the visitor scrolls another section into view
+      cursor.visible = false;
+      cursor.frame = null;
+      cursor.caret = false;
+      cursor.down = false;
+      wasWaitingForScroll = true;
+      await waitForAnyViewportEntry(token, pending);
       continue;
     }
 
-    const isNewSection = currentSection !== null && next.sectionId !== currentSection;
+    const { item: next, node } = nextVisible;
+
+    if (wasWaitingForScroll) {
+      const rect = node.getBoundingClientRect();
+      const entry = toDoc(Math.max(24, rect.left - 24), Math.max(24, rect.top - 24));
+      cursor.x = entry.x;
+      cursor.y = entry.y;
+      wasWaitingForScroll = false;
+    }
+    cursor.visible = true;
+
     if (next.sectionId !== currentSection) {
       currentSection = next.sectionId;
       h.onSection(currentSection);
@@ -764,11 +626,6 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
 
     const sectionSpeed =
       currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.1;
-
-    if (!isElementInComfortableViewport(node)) {
-      await transitionToNextSection(token, node, isNewSection, sectionSpeed);
-      if (token.cancelled) break;
-    }
 
     await build(token, { ...h, speed: sectionSpeed }, next, node);
     if (token.cancelled) break;
