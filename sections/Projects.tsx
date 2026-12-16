@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Container } from '../ui/Container';
 import { SectionHeader } from '../ui/SectionHeader';
 import { H3 } from '../ui/Text';
@@ -136,6 +136,16 @@ export const Projects: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('projects');
   const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('all');
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectCaseStudy | null>(null);
+  const flagshipRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
+
+  const { scrollYProgress: flagshipProgress } = useScroll({
+    target: flagshipRef,
+    offset: ['start 92%', 'center 58%'],
+  });
+  const flagshipScale = useTransform(flagshipProgress, [0, 1], [0.95, 1]);
+  const flagshipY = useTransform(flagshipProgress, [0, 1], [28, 0]);
+  const washOpacity = useTransform(flagshipProgress, [0, 1], [0.25, 1]);
 
   // Sync hash links for deep links like #testimonials
   useEffect(() => {
@@ -309,7 +319,7 @@ export const Projects: React.FC = () => {
                 </BuildItem>
               )}
 
-              {/* Flagship Spotlight (ISSY Cosmetics) */}
+              {/* Flagship Spotlight (ISSY Cosmetics) — Scroll-Scrubbed Reveal */}
               {featured[0] && (() => {
                 const flagship = featured[0];
                 const meta = projectVisualMeta[flagship.company];
@@ -321,14 +331,19 @@ export const Projects: React.FC = () => {
                     type="frame"
                     className="mb-6"
                   >
-                    <motion.article
-                      variants={itemVariants}
-                      className="group relative overflow-hidden rounded-2xl border border-emerald-400/25 bg-panel p-6 transition-all duration-300 hover:border-emerald-400/45 sm:p-8"
+                    <motion.div
+                      ref={flagshipRef}
+                      style={reduceMotion ? undefined : { scale: flagshipScale, y: flagshipY }}
                     >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-emerald-400/[0.08] to-transparent"
-                      />
+                      <motion.article
+                        variants={itemVariants}
+                        className="group relative overflow-hidden rounded-2xl border border-emerald-400/25 bg-panel p-6 transition-colors duration-300 hover:border-emerald-400/45 sm:p-8"
+                      >
+                        <motion.div
+                          aria-hidden="true"
+                          style={reduceMotion ? undefined : { opacity: washOpacity }}
+                          className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-emerald-400/[0.08] to-transparent"
+                        />
                       <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                         <div
                           role="button"
@@ -409,7 +424,8 @@ export const Projects: React.FC = () => {
                           </div>
                         </BuildItem>
                       </div>
-                    </motion.article>
+                      </motion.article>
+                    </motion.div>
                   </BuildItem>
                 );
               })()}
@@ -438,7 +454,7 @@ export const Projects: React.FC = () => {
                     >
                       <motion.article
                         variants={itemVariants}
-                        className="group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-white/[0.02] md:grid-cols-12 md:gap-4 md:px-3"
+                        className="scroll-reveal-row group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-white/[0.02] md:grid-cols-12 md:gap-4 md:px-3"
                       >
                         {/* Left: Title & 1-line Subtitle */}
                         <div
@@ -544,7 +560,7 @@ export const Projects: React.FC = () => {
                   >
                     <motion.article
                       variants={itemVariants}
-                      className="group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-white/[0.02] md:grid-cols-12 md:gap-4 md:px-3"
+                      className="scroll-reveal-row group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-white/[0.02] md:grid-cols-12 md:gap-4 md:px-3"
                     >
                       {/* Left: Title & Subtitle */}
                       <div
@@ -617,7 +633,7 @@ export const Projects: React.FC = () => {
                           </a>
                         </div>
                       </BuildItem>
-                    </motion.article>
+                      </motion.article>
                   </BuildItem>
                 ))}
               </div>

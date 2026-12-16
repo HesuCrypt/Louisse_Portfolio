@@ -1,13 +1,30 @@
 import React, { useEffect, useRef } from 'react';
+import type { MotionValue } from 'framer-motion';
 import { BuildItem } from '../components/builder/BuildItem';
 
 interface CyberOrbProps {
   className?: string;
+  /** Optional 0..1 scroll progress MotionValue for Apple-style 3D scrubbing. */
+  scrollProgress?: MotionValue<number>;
+  /** Optional label override for the top HUD marker. */
+  statusLabel?: string;
+  /** Whether to render the Hero BuildItem caption below the canvas. */
+  showCaption?: boolean;
+  /** Optional canvas sizing classes. */
+  canvasClassName?: string;
 }
 
-export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
+export const CyberOrb: React.FC<CyberOrbProps> = ({
+  className = '',
+  scrollProgress,
+  statusLabel = 'Neural Core // V2.6',
+  showCaption = true,
+  canvasClassName = 'w-[320px] sm:w-[380px] md:w-[420px]',
+}) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scrollProgressRef = useRef<MotionValue<number> | undefined>(scrollProgress);
+  scrollProgressRef.current = scrollProgress;
   const rectRef = useRef<{ centerX: number; centerY: number }>({ centerX: 0, centerY: 0 });
 
   const stateRef = useRef({
@@ -137,9 +154,10 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
 
       ctx.clearRect(0, 0, width, height);
 
-      // 3D rotation angles (orbit + gaze)
-      const rotY = st.currentX * 0.6 + Math.sin(st.autoAngle) * 0.12;
-      const rotX = -st.currentY * 0.45 + Math.cos(st.autoAngle * 0.7) * 0.08;
+      // 3D rotation angles (orbit + gaze + optional scroll scrub)
+      const scrollP = scrollProgressRef.current ? scrollProgressRef.current.get() : 0;
+      const rotY = st.currentX * 0.6 + Math.sin(st.autoAngle) * 0.12 + scrollP * Math.PI * 1.4;
+      const rotX = -st.currentY * 0.45 + Math.cos(st.autoAngle * 0.7) * 0.08 + Math.sin(scrollP * Math.PI) * 0.28;
 
       const cosRY = Math.cos(rotY);
       const sinRY = Math.sin(rotY);
@@ -166,7 +184,8 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
       }
 
       // Orbital tracker indicator
-      const trackerAngle = -Math.PI * 0.58 + st.currentX * 0.35;
+      const scrollOrbit = scrollProgressRef.current ? scrollProgressRef.current.get() * Math.PI * 2 : 0;
+      const trackerAngle = -Math.PI * 0.58 + st.currentX * 0.35 + scrollOrbit;
       ctx.fillStyle = '#34d399';
       ctx.beginPath();
       ctx.arc(
@@ -344,7 +363,7 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
         <span>+</span>
         <span className="flex items-center gap-2 text-white/70">
           <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-          Neural Core // V2.6
+          {statusLabel}
         </span>
         <span>+</span>
       </div>
@@ -354,22 +373,24 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
         <canvas
           ref={canvasRef}
           aria-label="Interactive 3D AI Neural Core responding to cursor orientation."
-          className="aspect-square w-[320px] max-w-full cursor-default sm:w-[380px] md:w-[420px]"
+          className={`aspect-square max-w-full cursor-default ${canvasClassName}`}
         />
       </div>
 
       {/* Bottom Minimalist Status Line */}
-      <BuildItem
-        id="hero-neural-caption"
-        section="hero"
-        order={71}
-        type="stamp"
-        className="pointer-events-none mt-3.5 flex items-center gap-3 font-mono text-xs tracking-widest text-white/40 uppercase"
-      >
-        <span>Interactive 3D</span>
-        <span className="h-1 w-1 rounded-full bg-white/30" />
-        <span>Gaze Tracking</span>
-      </BuildItem>
+      {showCaption && (
+        <BuildItem
+          id="hero-neural-caption"
+          section="hero"
+          order={71}
+          type="stamp"
+          className="pointer-events-none mt-3.5 flex items-center gap-3 font-mono text-xs tracking-widest text-white/40 uppercase"
+        >
+          <span>Interactive 3D</span>
+          <span className="h-1 w-1 rounded-full bg-white/30" />
+          <span>Gaze Tracking</span>
+        </BuildItem>
+      )}
     </div>
   );
 };
