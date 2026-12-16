@@ -173,14 +173,25 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
   const token = useRef<CancelToken>({ cancelled: true });
   const modeRef = useRef(mode);
   const finishedRef = useRef(false);
+  const activeSectionRef = useRef<BuilderSection>(activeSection);
   modeRef.current = mode;
+  activeSectionRef.current = activeSection;
 
   /* --------------------------- registry ------------------------------ */
 
   const register = useCallback((element: BuildElement) => {
     registry.current.set(element.id, element);
-    // A late arrival (conditional UI) after the build ended must not stay hidden.
-    if (finishedRef.current && !completed.current.has(element.id)) {
+    const currentIdx = SECTION_ORDER.indexOf(activeSectionRef.current);
+    const elementIdx = SECTION_ORDER.indexOf(element.sectionId);
+    const isPastSection = currentIdx >= 0 && elementIdx >= 0 && elementIdx < currentIdx;
+    const isLateProjectsTab =
+      element.sectionId === 'projects' && completed.current.has('proj-title');
+
+    // A late arrival (tab switch / conditional UI) after its section started or build ended must not stay hidden.
+    if (
+      (finishedRef.current || isPastSection || isLateProjectsTab) &&
+      !completed.current.has(element.id)
+    ) {
       completed.current.add(element.id);
       element.onStart?.();
       element.onProgress?.(1);

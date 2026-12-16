@@ -134,7 +134,7 @@ const projectVisualMeta: Record<
 
 export const Projects: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('projects');
-  const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('platforms');
+  const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('all');
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectCaseStudy | null>(null);
 
   // Sync hash links for deep links like #testimonials
