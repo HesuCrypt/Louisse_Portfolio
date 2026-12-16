@@ -198,29 +198,20 @@ export const initScrollWatchdog = (onUserInterrupt?: () => void): (() => void) =
 };
 
 /**
- * Checks if an element is currently intersecting the viewport nicely.
+ * Checks if an element is currently visible inside the comfortable viewport area
+ * (below the fixed navbar and above the bottom edge), handling tall containers safely.
  */
 function isElementInComfortableViewport(node: HTMLElement): boolean {
   if (typeof window === 'undefined') return true;
   const rect = node.getBoundingClientRect();
   const vh = window.innerHeight || 800;
   const isMobile = window.innerWidth < 768;
-  const minTop = vh * 0.05;
-  const maxBottom = isMobile ? vh * 0.85 : vh * 0.92;
+  const minTop = isMobile ? 96 : 84;
+  const maxBottom = isMobile ? vh * 0.9 : vh * 0.94;
+  if (rect.height > maxBottom - minTop) {
+    return rect.top >= minTop && rect.top <= vh * 0.65;
+  }
   return rect.top >= minTop && rect.bottom <= maxBottom;
-}
-
-/**
- * Checks if a wave/section anchor is framed in the upper portion of the viewport
- * so the section's cards/content underneath are visible on screen before building starts.
- */
-function isAnchorFramedInViewport(node: HTMLElement): boolean {
-  if (typeof window === 'undefined') return true;
-  const rect = node.getBoundingClientRect();
-  const vh = window.innerHeight || 800;
-  const minTop = Math.max(72, vh * 0.08);
-  const maxTop = vh * 0.36;
-  return rect.top >= minTop && rect.top <= maxTop;
 }
 
 /**
@@ -285,8 +276,8 @@ function smoothScrollToTarget(
     const targetOffset = Math.max(96, isMobile ? vh * 0.16 : vh * 0.16);
     const targetY = Math.max(0, window.scrollY + rect.top - targetOffset);
 
-    // If already framed in the upper portion of the viewport, don't scroll unnecessarily
-    if (isAnchorFramedInViewport(element)) {
+    // Never scroll if the target element is already comfortably visible on screen
+    if (isElementInComfortableViewport(element)) {
       resolve();
       return;
     }
@@ -380,8 +371,8 @@ async function transitionToNextSection(
 
   if (token.cancelled) return;
 
-  // If already framed in the upper viewport, proceed directly with zero pause
-  if (isAnchorFramedInViewport(nextElement)) {
+  // If already comfortably visible in the viewport, proceed directly with zero scroll
+  if (isElementInComfortableViewport(nextElement)) {
     return;
   }
 
@@ -774,11 +765,8 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
     const sectionSpeed =
       currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.1;
 
-    if (isNewSection) {
-      await transitionToNextSection(token, node, true, sectionSpeed);
-      if (token.cancelled) break;
-    } else if (!isElementInComfortableViewport(node)) {
-      await transitionToNextSection(token, node, false, sectionSpeed);
+    if (!isElementInComfortableViewport(node)) {
+      await transitionToNextSection(token, node, isNewSection, sectionSpeed);
       if (token.cancelled) break;
     }
 
