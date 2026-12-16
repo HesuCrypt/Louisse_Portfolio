@@ -8,6 +8,7 @@ interface CyberOrbProps {
 export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rectRef = useRef<{ centerX: number; centerY: number }>({ centerX: 0, centerY: 0 });
 
   const stateRef = useRef({
     targetX: 0,
@@ -36,9 +37,10 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
     };
     mediaQuery.addEventListener('change', handleMotionChange);
 
-    // Build high-density 3D Fibonacci / latitude sphere dots
-    const latSteps = 36;
-    const lonSteps = 72;
+    // Build 3D Fibonacci / latitude sphere dots scaled to viewport pixel budget
+    const isMobileViewport = window.innerWidth < 768;
+    const latSteps = isMobileViewport ? 24 : 32;
+    const lonSteps = isMobileViewport ? 48 : 64;
     const dots: Array<{ x: number; y: number; z: number; isVisorCutout: boolean }> = [];
 
     for (let i = 1; i < latSteps; i++) {
@@ -60,23 +62,39 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
     }
 
     let animationFrameId = 0;
+    let scrollRectRaf = 0;
+
+    const updateCanvasRect = () => {
+      const rect = canvas.getBoundingClientRect();
+      rectRef.current.centerX = rect.left + rect.width / 2;
+      rectRef.current.centerY = rect.top + rect.height / 2;
+    };
 
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.75);
       const rect = canvas.getBoundingClientRect();
+      rectRef.current.centerX = rect.left + rect.width / 2;
+      rectRef.current.centerY = rect.top + rect.height / 2;
       const size = Math.round(Math.min(rect.width || 380, rect.height || 380));
       canvas.width = size * dpr;
       canvas.height = size * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const handleScrollRect = () => {
+      if (scrollRectRaf) return;
+      scrollRectRaf = window.requestAnimationFrame(() => {
+        scrollRectRaf = 0;
+        updateCanvasRect();
+      });
+    };
+
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('scroll', handleScrollRect, { passive: true });
 
     const handlePointerMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
+      const { centerX, centerY } = rectRef.current;
 
       const normX = Math.max(-1, Math.min(1, (e.clientX - centerX) / (window.innerWidth * 0.45)));
       const normY = Math.max(-1, Math.min(1, (e.clientY - centerY) / (window.innerHeight * 0.45)));
@@ -269,6 +287,15 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     container.addEventListener('contentvisibilityautostatechange', handleContentVisibility);
 
     let observer: IntersectionObserver | null = null;
@@ -292,8 +319,11 @@ export const CyberOrb: React.FC<CyberOrbProps> = ({ className = '' }) => {
 
     return () => {
       stopLoop();
+      if (scrollRectRaf) window.cancelAnimationFrame(scrollRectRaf);
       window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('scroll', handleScrollRect);
       window.removeEventListener('mousemove', handlePointerMove);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       mediaQuery.removeEventListener('change', handleMotionChange);
       container.removeEventListener('contentvisibilityautostatechange', handleContentVisibility);
       observer?.disconnect();

@@ -1,3 +1,5 @@
+import { scrollWithLenis } from '../ui/SmoothScroll';
+
 export type AppRoute = '/' | '/services' | '/privacy' | '/terms' | '/cookies';
 
 export function getAppRoute(pathname: string, hash: string = ''): AppRoute {
@@ -90,6 +92,15 @@ export function scrollToY(targetY: number, customDuration?: number): void {
 
   if (prefersReducedMotion() || typeof window.requestAnimationFrame !== 'function') {
     window.scrollTo({ top: clampedTargetY, behavior: 'auto' });
+    return;
+  }
+
+  if (
+    scrollWithLenis(
+      clampedTargetY,
+      customDuration ? { duration: customDuration / 1000 } : undefined
+    )
+  ) {
     return;
   }
 

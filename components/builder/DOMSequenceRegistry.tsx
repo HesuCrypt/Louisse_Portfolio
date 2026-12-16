@@ -32,6 +32,7 @@ export { initScrollWatchdog } from './builderEngine';
 
 export interface BuilderContextValue {
   mode: BuilderMode;
+  scope: 'hero' | 'all';
   activeSection: BuilderSection;
   isBuilding: boolean;
   /** True once the whole queue finished building (the cursor is docked). */
@@ -80,6 +81,7 @@ function sortQueue(items: Iterable<BuildElement>): BuildElement[] {
 /** Fallback so BuildItem renders fully visible anywhere outside a provider. */
 const defaultValue: BuilderContextValue = {
   mode: 'instant',
+  scope: 'all',
   activeSection: 'completed',
   isBuilding: false,
   isFinished: false,
@@ -139,6 +141,8 @@ export interface BuilderProviderProps {
   children: React.ReactNode;
   /** Only the home route is built; every other route renders instantly. */
   enabled?: boolean;
+  /** Restricts autonomous build to Hero + Nav while leaving below-the-fold sections immediately visible. */
+  scope?: 'hero' | 'all';
   /** Test hook: multiplies all choreography durations down. */
   speed?: number;
 }
@@ -146,6 +150,7 @@ export interface BuilderProviderProps {
 export const BuilderProvider: React.FC<BuilderProviderProps> = ({
   children,
   enabled = true,
+  scope = 'all',
   speed = 1,
 }) => {
   const [mode, setMode] = useState<BuilderMode>(() => detectMode(enabled));
@@ -375,6 +380,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
   const value = useMemo<BuilderContextValue>(
     () => ({
       mode,
+      scope,
       activeSection,
       isBuilding,
       isFinished,
@@ -402,6 +408,7 @@ export const BuilderProvider: React.FC<BuilderProviderProps> = ({
     }),
     [
       mode,
+      scope,
       activeSection,
       isBuilding,
       isFinished,

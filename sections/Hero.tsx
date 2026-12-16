@@ -29,12 +29,12 @@ export const Hero: React.FC = () => {
       {/* Subtle engineered measurement grid */}
       <div
         aria-hidden="true"
-        className="bg-grid grid-drift mask-fade-b pointer-events-none absolute inset-0 opacity-40"
+        className="bg-grid grid-drift mask-fade-b pointer-events-none absolute -inset-x-[72px] inset-y-0 opacity-40"
       />
 
       <Container className="relative">
         {/* Status bar: dot + tag stamped left, live clock stamped right */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line/80 py-3.5 font-mono text-2xs tracking-wider2 text-fg-dim uppercase">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line/60 py-3 font-sans text-xs text-fg-dim">
           <BuildItem
             id="hero-status-tag"
             section="hero"
@@ -164,12 +164,12 @@ export const Hero: React.FC = () => {
                 type="stamp"
                 className="inline-flex"
               >
-                <a
-                  href="/resume.pdf"
-                  download="Louisse_Dominique_Bertillo_Resume.pdf"
-                  onClick={() => sound.playClick()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 font-sans text-xs font-medium text-fg-muted shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16)] backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/[0.1] hover:text-fg active:scale-[0.97]"
-                >
+                  <a
+                    href="/resume.pdf"
+                    download="Louisse_Dominique_Bertillo_Resume.pdf"
+                    onClick={() => sound.playClick()}
+                    className="liquid-glass inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2.5 font-sans text-xs font-medium text-fg-muted transition-all duration-200 hover:border-white/30 hover:text-fg active:scale-[0.97]"
+                  >
                   <Download size={12} />
                   <span>Resume</span>
                 </a>

@@ -8,6 +8,7 @@ import { HelloMarquee } from './ui/HelloMarquee';
 import { BuilderProvider } from './components/builder/DOMSequenceRegistry';
 import { BuilderCursor } from './components/builder/BuilderCursor';
 import { ReplayAssemblyButton } from './components/builder/ReplayAssemblyButton';
+import { SmoothScroll } from './ui/SmoothScroll';
 
 const ServicesPage = lazy(() =>
   import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
@@ -95,7 +96,8 @@ export default function App() {
   };
 
   return (
-    <BuilderProvider enabled={route === '/'}>
+    <BuilderProvider enabled={route === '/'} scope="hero">
+    <SmoothScroll />
     <main className="rail-offset relative min-h-screen w-full bg-ink text-fg">
       {/* Hairline scroll reading position */}
       <motion.div

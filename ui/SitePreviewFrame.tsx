@@ -35,16 +35,16 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
   const screenshotUrl = `https://image.thum.io/get/width/1200/crop/750/wait/3/noanimate/${url}`;
 
   return (
-    <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#07080b] shadow-inner">
+    <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-panel shadow-inner">
       {/* Compact Browser Chrome */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0a0b10] px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-panel px-3 py-2">
         <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-          <span className="h-2 w-2 rounded-full bg-white/20" />
-          <span className="h-2 w-2 rounded-full bg-white/20" />
-          <span className="h-2 w-2 rounded-full bg-white/20" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#12141b] px-2.5 py-0.5 font-mono text-[10px] text-fg-dim">
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/[0.08] bg-panel-2 px-2.5 py-0.5 font-mono text-[10px] text-fg-dim">
           {mobilePreview ? (
             <Smartphone size={10} className="shrink-0 text-emerald-400" />
           ) : (
@@ -62,10 +62,10 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
                 sound.playClick();
                 setIsEmbedded(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-400/40 bg-emerald-950/40 px-2 py-0.5 font-mono text-[10px] text-emerald-300 uppercase transition-colors hover:bg-emerald-400 hover:text-ink"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-950/30 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-400 hover:text-ink"
             >
-              <MonitorPlay size={10} />
-              <span className="hidden sm:inline">Play Here</span>
+              <MonitorPlay size={11} />
+              <span className="hidden sm:inline">Play here</span>
             </button>
           )}
           <a
@@ -76,7 +76,7 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
               e.stopPropagation();
               sound.playClick();
             }}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-emerald-400 uppercase transition-colors hover:bg-emerald-950/40 hover:text-emerald-300"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans text-xs font-medium text-emerald-400 transition-colors hover:bg-emerald-950/40 hover:text-emerald-300"
             aria-label={`${ctaLabel} ${title}`}
           >
             <span className="hidden sm:inline">{ctaLabel}</span>
@@ -86,7 +86,7 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
       </div>
 
       {/* Uniform 16:10 Viewport Canvas */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#06070a]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111110]">
         {mobilePreview ? (
           <div className="flex h-full w-full items-center justify-center gap-5 bg-gradient-to-br from-[#0d1219] via-[#080a0e] to-[#050608] px-4 py-3">
             {/* Compact Mobile Device Bezel */}
@@ -170,8 +170,11 @@ export const SitePreviewFrame: React.FC<SitePreviewFrameProps> = ({
               <img
                 src={screenshotUrl}
                 alt={`${title} live website preview`}
+                width={1200}
+                height={750}
                 loading="lazy"
                 decoding="async"
+                fetchPriority="low"
                 onLoad={() => setImgLoaded(true)}
                 onError={() => setImgError(true)}
                 className={`h-full w-full object-contain object-center transition-all duration-500 group-hover:scale-[1.01] ${

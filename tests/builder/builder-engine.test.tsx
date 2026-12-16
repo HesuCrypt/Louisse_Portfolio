@@ -154,4 +154,37 @@ describe('cursor builder engine', () => {
     }
     expect(container.textContent).toContain('Hello world');
   });
+
+  it('scope="hero" animates hero elements while leaving below-the-fold elements immediately visible', async () => {
+    const HeroScopedPage: React.FC = () => (
+      <BuilderProvider speed={80} scope="hero">
+        <BuilderCursor />
+        <BuildItem id="a-btn" section="hero" order={30} type="stamp">
+          <button>Go</button>
+        </BuildItem>
+        <BuildItem id="a-title" section="hero" order={20} type="typewriter" content="Hello world" />
+        <BuildItem id="a-nav" section="hero" order={1} type="frame">
+          <nav>nav</nav>
+        </BuildItem>
+        <BuildItem id="a-stat" section="stats" order={1} type="counter">
+          {({ progress }) => <b data-testid="stat">{Math.round(progress * 170)}</b>}
+        </BuildItem>
+        <BuildItem id="b-below" section="contact" order={1} type="frame">
+          <p>far below the fold</p>
+        </BuildItem>
+      </BuilderProvider>
+    );
+
+    root.render(<HeroScopedPage />);
+    await vi.waitFor(() => expect(stateOf('a-nav')).toBeDefined());
+
+    // Below-the-fold sections render immediately without waiting for the cursor
+    expect(stateOf('a-stat')).toBe('done');
+    expect(stateOf('b-below')).toBe('done');
+
+    // Hero elements still animate through the cursor queue cleanly
+    await vi.waitFor(() => expect(stateOf('a-btn')).toBe('done'), { timeout: 6000 });
+    expect(stateOf('a-nav')).toBe('done');
+    expect(stateOf('a-title')).toBe('done');
+  });
 });

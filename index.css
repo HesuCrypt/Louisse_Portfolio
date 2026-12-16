@@ -1,90 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #0e0e0d;
+  --color-paper: #f4f2ed;
+  --color-panel: #141413;
+  --color-panel-2: #1a1a18;
+  --color-line: #222220;
+  --color-line-mid: #2e2e2b;
+  --color-line-strong: #42423e;
+  --color-fg: #f4f2ed;
+  --color-fg-muted: #b8b6b0;
+  --color-fg-dim: #82807a;
+  --color-fg-faint: #5c5a55;
+  --color-background: #0e0e0d;
+  --color-surface: #141413;
+  --color-accent: #f4f2ed;
+
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.1rem;
+
+  --tracking-label: 0.18em;
+  --tracking-wider2: 0.14em;
+}
+
 /* ==========================================================================
-   Louisse Dominique Bertillo — Monochrome "Engineered Grid" design system
-   Strictly black & white. No hues, no gradients, no glows, no decorative blur.
-   Hierarchy comes from scale, weight, hairlines and inversion only.
+   Louisse Dominique Bertillo — Warm Editorial Charcoal Design System
+   Hierarchy comes from typography scale, generous breathing room, and tactile glass.
    ========================================================================== */
 
-:root {
-  /* Core surfaces */
-  --ink: #000000;
-  --paper: #ffffff;
-  --panel: #0a0a0a;
-  --panel-2: #101010;
-
-  /* Hairlines */
-  --line: #1c1c1c;
-  --line-2: #2c2c2c;
-  --line-3: #3d3d3d;
-
-  /* Foreground ramp */
-  --fg: #ffffff;
-  --fg-muted: #b8b8b8;
-  --fg-dim: #7a7a7a;
-  --fg-faint: #555555;
-
-  /* Layout metrics */
-  --rail-w: 0px;
-  --topbar-h: 56px;
-  --strip-h: 34px;
-}
-
-/* Desktop gains the pinned section index rail and a taller bar.
-   Breakpoint matches Tailwind's xl (1280px) so CSS and utilities never disagree. */
-@media (min-width: 1280px) {
+@layer base {
   :root {
-    --rail-w: 84px;
-    --topbar-h: 64px;
-    --strip-h: 0px;
+    color-scheme: dark;
+
+    /* Core surfaces */
+    --ink: #0e0e0d;
+    --paper: #f4f2ed;
+    --panel: #141413;
+    --panel-2: #1a1a18;
+
+    /* Hairlines */
+    --line: #222220;
+    --line-2: #2e2e2b;
+    --line-3: #42423e;
+
+    /* Foreground ramp */
+    --fg: #f4f2ed;
+    --fg-muted: #b8b6b0;
+    --fg-dim: #82807a;
+    --fg-faint: #5c5a55;
+
+    /* Layout metrics */
+    --rail-w: 0px;
+    --topbar-h: 56px;
+    --strip-h: 34px;
+
+    scrollbar-color: var(--line-3) var(--ink);
   }
-}
 
-* {
-  box-sizing: border-box;
-}
+  /* Desktop gains the pinned section index rail and a taller bar.
+     Breakpoint matches Tailwind's xl (1280px) so CSS and utilities never disagree. */
+  @media (min-width: 1280px) {
+    :root {
+      --rail-w: 84px;
+      --topbar-h: 64px;
+      --strip-h: 0px;
+    }
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-}
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-  background-color: var(--ink);
-  color: var(--fg);
-  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-synthesis-weight: none;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-::selection {
-  background-color: var(--paper);
-  color: var(--ink);
-}
+  body {
+    margin: 0;
+    background-color: var(--ink);
+    color: var(--fg);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
 
-/* Square, monochrome scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  ::selection {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--ink);
-  border-left: 1px solid var(--line);
-}
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
 
-::-webkit-scrollbar-thumb {
-  background: var(--line-3);
-}
+    ::-webkit-scrollbar-track {
+      background: var(--ink);
+      border-left: 1px solid var(--line);
+    }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--fg-dim);
-}
+    ::-webkit-scrollbar-thumb {
+      background: var(--line-3);
+    }
 
-:focus-visible {
-  outline: 1px solid var(--paper);
-  outline-offset: 2px;
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--fg-dim);
+    }
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--paper);
+    outline-offset: 2px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -104,6 +137,16 @@ body {
     linear-gradient(to right, var(--line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--line) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Tactile liquid-glass surface with top specular highlight */
+.liquid-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0.5px rgba(0, 0, 0, 0.28),
+    0 6px 20px -8px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px) saturate(150%);
 }
 
 /* Fade the grid out toward the bottom edge so it reads as a fading blueprint */
@@ -160,13 +203,12 @@ body {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation-name: marquee-x;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
   will-change: transform;
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: marquee-x;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
 }
 
@@ -174,22 +216,21 @@ body {
   animation-play-state: paused;
 }
 
-/* Barely-perceptible drift on the hero measurement grid. It exists only so the
-   fold never reads as a still image. */
+/* GPU-composited horizontal drift on the hero measurement grid. */
 @keyframes grid-drift {
   from {
-    background-position: 0 0;
+    transform: translate3d(0, 0, 0);
   }
   to {
-    background-position: 72px 0;
+    transform: translate3d(72px, 0, 0);
   }
 }
 
 .grid-drift {
-  animation: grid-drift 14s linear infinite;
+  will-change: transform;
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: grid-drift 14s linear infinite;
   }
 }
 
@@ -226,17 +267,8 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(0, 0, 0, 0.78);
+  background-color: rgba(14, 14, 13, 0.8);
   backdrop-filter: blur(8px);
-}
-
-/* --------------------------------------------------------------------------
-   Motion preferences
-   -------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 /* --------------------------------------------------------------------------

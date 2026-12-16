@@ -17,8 +17,8 @@ import {
   scrollToTop,
 } from '../utils/routing';
 
-/** Desktop bar shows a deliberate subset, ordered to follow the page itself. */
-const desktopNavIds = ['top', 'about', 'experience', 'projects', 'capabilities', 'contact'];
+/** Desktop bar shows 4 core destinations + Services; brand mark returns to top. */
+const desktopNavIds = ['projects', 'capabilities', 'experience', 'contact'];
 const desktopNav = sections.filter((section) => desktopNavIds.includes(section.id));
 
 interface HeaderProps {
@@ -178,10 +178,13 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute }) => {
             <button
               type="button"
               onClick={handleQuoteClick}
-              className="hidden cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 font-sans text-xs font-medium text-fg shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16)] backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-paper hover:text-ink active:scale-[0.97] xl:inline-flex"
+              className="liquid-glass group hidden cursor-pointer items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-sans text-xs font-medium text-fg transition-all duration-200 hover:border-white/30 hover:bg-paper hover:text-ink active:scale-[0.97] xl:inline-flex"
             >
               <span>Start a Project</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight
+                size={13}
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </button>
             </BuildItem>
 

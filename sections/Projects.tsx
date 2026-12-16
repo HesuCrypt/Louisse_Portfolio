@@ -90,6 +90,8 @@ const projectVisualMeta: Record<
     metricNumber: string;
     metricLabel: string;
     bars: number[];
+    hoverBorder: string;
+    topWash: string;
   }
 > = {
   'ISSY Cosmetics': {
@@ -97,24 +99,32 @@ const projectVisualMeta: Record<
     metricNumber: '+170%',
     metricLabel: 'Online Sales Lift',
     bars: [28, 42, 55, 68, 84, 100],
+    hoverBorder: 'hover:border-emerald-400/35',
+    topWash: 'from-emerald-400/[0.06]',
   },
   'Fruit Jam': {
     tags: ['React', 'Real-Time', 'High-Concurrency', 'Web Audio'],
     metricNumber: '3,400',
     metricLabel: 'Peak Players / 72h',
     bars: [45, 78, 95, 100, 88, 92],
+    hoverBorder: 'hover:border-amber-400/35',
+    topWash: 'from-amber-400/[0.06]',
   },
   'La Fleur': {
     tags: ['E-Commerce', 'Brand UI', 'Mobile Checkout', 'SEO'],
     metricNumber: '99.4%',
     metricLabel: 'Checkout Uptime',
     bars: [60, 72, 80, 88, 95, 100],
+    hoverBorder: 'hover:border-sky-400/35',
+    topWash: 'from-sky-400/[0.06]',
   },
   'Meridian Auctions': {
     tags: ['Full-Stack', 'Live Bidding', 'Security Audit', 'Germany'],
     metricNumber: '0ms',
     metricLabel: 'Sync Drift',
     bars: [70, 75, 85, 90, 96, 100],
+    hoverBorder: 'hover:border-violet-400/35',
+    topWash: 'from-violet-400/[0.06]',
   },
 };
 
@@ -302,6 +312,8 @@ export const Projects: React.FC = () => {
                     metricNumber: item.stat,
                     metricLabel: 'Outcome',
                     bars: [50, 65, 80, 90, 95, 100],
+                    hoverBorder: 'hover:border-white/20',
+                    topWash: 'from-white/[0.04]',
                   };
                   const quote = clientQuotes[item.company];
 
@@ -316,8 +328,12 @@ export const Projects: React.FC = () => {
                     >
                       <motion.article
                         variants={itemVariants}
-                        className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 sm:p-6 md:p-8"
+                        className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-1 ${meta.hoverBorder} sm:p-6 md:p-8`}
                       >
+                        <div
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b ${meta.topWash} to-transparent`}
+                        />
                         <div
                           role="button"
                           tabIndex={0}
@@ -329,7 +345,7 @@ export const Projects: React.FC = () => {
                               openPlatformCaseStudy(item);
                             }
                           }}
-                          className="cursor-pointer select-none"
+                          className="relative z-10 cursor-pointer select-none"
                         >
                           {/* Top Row: Index + Live Status */}
                           <div className="flex items-center justify-between gap-4">
@@ -426,7 +442,7 @@ export const Projects: React.FC = () => {
                   >
                     <motion.article
                       variants={itemVariants}
-                      className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/40 sm:p-6 md:p-8"
+                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-4 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/35 sm:p-6 md:p-8"
                     >
                       <div>
                         {/* Top Row: Genre + Live Status */}
@@ -532,7 +548,7 @@ export const Projects: React.FC = () => {
                   >
                     <motion.figure
                       variants={itemVariants}
-                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0c0d11] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 md:p-8"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-panel p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 md:p-8"
                     >
                       <div>
                         <div className="flex items-center justify-between">

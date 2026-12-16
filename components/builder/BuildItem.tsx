@@ -88,7 +88,8 @@ export const BuildItem: React.FC<BuildItemProps> = React.memo(({
   className,
   children,
 }) => {
-  const { mode, epoch, register, unregister, isCompleted } = useBuilder();
+  const { mode, scope, epoch, register, unregister, isCompleted } = useBuilder();
+  const isInScope = scope === 'all' || section === 'nav' || section === 'hero';
 
   const resolvedText = textContent ?? content;
   const rootRef = useRef<HTMLElement | null>(null);
@@ -98,18 +99,19 @@ export const BuildItem: React.FC<BuildItemProps> = React.memo(({
   contentRef.current = resolvedText;
 
   const [phase, setPhase] = useState<Phase>(() =>
-    mode === 'instant' || isCompleted(id) ? 'done' : 'hidden'
+    mode === 'instant' || !isInScope || isCompleted(id) ? 'done' : 'hidden'
   );
   const [progress, setProgress] = useState(() => (phase === 'done' ? 1 : 0));
 
-  // Replay (or leaving and re-entering the home route) rewinds every item.
+  // Replay (or leaving and re-entering the home route) rewinds in-scope items.
   const seenEpoch = useRef(epoch);
   useEffect(() => {
     if (seenEpoch.current === epoch) return;
     seenEpoch.current = epoch;
-    setPhase(mode === 'instant' ? 'done' : 'hidden');
-    setProgress(mode === 'instant' ? 1 : 0);
-  }, [epoch, mode]);
+    const immediate = mode === 'instant' || !isInScope;
+    setPhase(immediate ? 'done' : 'hidden');
+    setProgress(immediate ? 1 : 0);
+  }, [epoch, mode, isInScope]);
 
   const getCaret = useCallback((): CaretPoint | null => {
     const root = rootRef.current;
@@ -125,6 +127,8 @@ export const BuildItem: React.FC<BuildItemProps> = React.memo(({
   }, []);
 
   useEffect(() => {
+    if (!isInScope) return undefined;
+
     const updateOrientation = () => {
       const box = rootRef.current?.getBoundingClientRect();
       if (box) {
@@ -162,9 +166,9 @@ export const BuildItem: React.FC<BuildItemProps> = React.memo(({
     };
     register(element);
     return () => unregister(id);
-  }, [id, section, order, type, ticks, accent, getCaret, register, unregister]);
+  }, [id, section, order, type, ticks, accent, isInScope, getCaret, register, unregister]);
 
-  const done = mode === 'instant' || phase === 'done';
+  const done = mode === 'instant' || !isInScope || phase === 'done';
   const started = done || phase === 'building';
   const p = done ? 1 : progress;
   const formattedCounter = formatCounterTarget(targetValue, p);

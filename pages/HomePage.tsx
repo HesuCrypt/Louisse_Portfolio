@@ -1,27 +1,19 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Hero } from '../sections/Hero';
 import { StatsRibbon } from '../sections/StatsRibbon';
-import { ProjectTicker, StackTicker } from '../sections/Tickers';
-import { About } from '../sections/About';
-import { Experience } from '../sections/Experience';
-import { Projects } from '../sections/Projects';
-import { Capabilities } from '../sections/Capabilities';
-import { ReferralBanner } from '../sections/ReferralBanner';
-import { GeneralContact } from '../sections/GeneralContact';
+
+const BelowFoldSections = lazy(() =>
+  import('./BelowFoldSections').then((m) => ({ default: m.BelowFoldSections }))
+);
 
 export const HomePage: React.FC = () => {
   return (
     <>
       <Hero />
       <StatsRibbon />
-      <StackTicker />
-      <About />
-      <Experience />
-      <Projects />
-      <Capabilities />
-      <ReferralBanner />
-      <ProjectTicker />
-      <GeneralContact />
+      <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
+        <BelowFoldSections />
+      </Suspense>
     </>
   );
 };
