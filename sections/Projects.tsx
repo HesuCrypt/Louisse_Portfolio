@@ -309,8 +309,114 @@ export const Projects: React.FC = () => {
                 </BuildItem>
               )}
 
+              {/* Flagship Spotlight (ISSY Cosmetics) */}
+              {featured[0] && (() => {
+                const flagship = featured[0];
+                const meta = projectVisualMeta[flagship.company];
+                return (
+                  <BuildItem
+                    id="proj-card-0"
+                    section="projects"
+                    order={10}
+                    type="frame"
+                    className="mb-6"
+                  >
+                    <motion.article
+                      variants={itemVariants}
+                      className="group relative overflow-hidden rounded-2xl border border-emerald-400/25 bg-panel p-6 transition-all duration-300 hover:border-emerald-400/45 sm:p-8"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-emerald-400/[0.08] to-transparent"
+                      />
+                      <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Open ${flagship.company} case study`}
+                          onClick={() => openPlatformCaseStudy(flagship)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              openPlatformCaseStudy(flagship);
+                            }
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                              Flagship Case Study
+                            </span>
+                            <span className="font-mono text-xs text-fg-dim">
+                              {meta.tags.slice(0, 3).join(' · ')}
+                            </span>
+                          </div>
+
+                          <H3 className="mt-4 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+                            <BuildItem
+                              as="span"
+                              id="proj-title-0"
+                              section="projects"
+                              order={11}
+                              type="typewriter"
+                              content={flagship.company}
+                              className="block"
+                            />
+                          </H3>
+
+                          <p className="mt-2.5 max-w-[56ch] font-sans text-sm leading-relaxed text-fg-muted">
+                            {flagship.description}
+                          </p>
+                        </div>
+
+                        <BuildItem
+                          id="proj-tags-0"
+                          section="projects"
+                          order={12}
+                          type="stamp"
+                          className="flex shrink-0 flex-col items-start gap-4 lg:items-end"
+                        >
+                          <div className="lg:text-right">
+                            <span className="tnum block font-mono text-2xl font-bold text-emerald-400 sm:text-3xl">
+                              {meta.metricNumber}
+                            </span>
+                            <span className="font-sans text-xs text-fg-dim">
+                              {meta.metricLabel}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => openPlatformCaseStudy(flagship)}
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-paper px-4 py-2 font-sans text-xs font-semibold text-ink transition-transform hover:scale-[1.02]"
+                            >
+                              <span>Read Executive Case Study</span>
+                              <ChevronRight size={13} />
+                            </button>
+
+                            <a
+                              href={flagship.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => sound.playClick()}
+                              className="liquid-glass inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 font-sans text-xs font-medium text-fg transition-colors hover:border-white/30"
+                            >
+                              <span>Visit Live</span>
+                              <ArrowUpRight size={12} />
+                            </a>
+                          </div>
+                        </BuildItem>
+                      </div>
+                    </motion.article>
+                  </BuildItem>
+                );
+              })()}
+
               <div className="divide-y divide-line border-y border-line">
-                {featured.map((item, index) => {
+                {featured.slice(1).map((item, sliceIdx) => {
+                  const index = sliceIdx + 1;
                   const meta = projectVisualMeta[item.company] || {
                     subtitle: item.role,
                     tags: ['Web Platform', 'Production'],

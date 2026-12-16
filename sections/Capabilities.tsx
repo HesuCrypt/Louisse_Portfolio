@@ -330,19 +330,42 @@ export const Capabilities: React.FC = () => {
                     </BuildItem>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                    <p className="text-xs text-fg-muted">
-                      Need custom add-ons (AI chatbot, headless CMS, n8n automation) or an interactive quote builder?
-                    </p>
-                    <Button
-                      variant="secondary"
-                      onClick={() => pushRoute('/services')}
-                      className="rounded-full font-sans text-xs font-medium"
-                      icon={<ArrowUpRight size={13} />}
-                    >
-                      Interactive quote calculator
-                    </Button>
-                  </div>
+                  <BuildItem
+                    id="cap-quote-bar"
+                    section="capabilities"
+                    order={90}
+                    type="frame"
+                    className="mt-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+                      <p className="text-xs text-fg-muted">
+                        Need custom add-ons (AI chatbot, headless CMS, n8n automation) or an interactive quote builder?
+                      </p>
+                      <Button
+                        variant="secondary"
+                        onClick={() => pushRoute('/services')}
+                        className="rounded-full font-sans text-xs font-medium"
+                        icon={<ArrowUpRight size={13} />}
+                      >
+                        Interactive quote calculator
+                      </Button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-line bg-panel px-5 py-3 font-sans text-xs text-fg-dim">
+                      <span className="flex items-center gap-1.5">
+                        <Check size={12} className="text-emerald-400" />
+                        50/50 milestone split
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Check size={12} className="text-emerald-400" />
+                        30-day post-launch warranty
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Check size={12} className="text-emerald-400" />
+                        Direct senior engineer &middot; zero outsourcing
+                      </span>
+                    </div>
+                  </BuildItem>
                 </motion.div>
               ) : (
                 <motion.div

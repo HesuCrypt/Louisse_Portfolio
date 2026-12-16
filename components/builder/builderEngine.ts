@@ -322,18 +322,19 @@ function smoothScrollToTarget(
 
     // Resolve early only once the smooth scroll actually reaches targetY
     progressCheck = setInterval(() => {
-      if (Math.abs(window.scrollY - targetY) <= 16) {
+      if (Math.abs(window.scrollY - targetY) <= 3) {
         cleanup();
       }
-    }, 40);
+    }, 24);
 
     currentScrollAbort = cleanup;
     window.addEventListener('wheel', abortListener, { passive: true });
     window.addEventListener('touchmove', abortListener, { passive: true });
     window.addEventListener('scroll', onScrollEnd, { passive: true });
 
-    const scrollDurSec = clamp(delta * 0.00045, 0.28, 0.65) / speed;
-    if (!scrollWithLenis(targetY, { duration: scrollDurSec })) {
+    const scrollDurSec = clamp(delta * 0.00085, 0.72, 1.35) / speed;
+    const usedLenis = scrollWithLenis(targetY, { duration: scrollDurSec });
+    if (!usedLenis) {
       try {
         window.scrollTo({
           top: targetY,
@@ -344,9 +345,11 @@ function smoothScrollToTarget(
       }
     }
 
-    // Safety fallback: enough time for smooth scroll to finish bringing the section into full view
-    const maxDuration = clamp(delta * 0.35, 180, 520) / speed;
-    setTimeout(cleanup, maxDuration + 80);
+    // Safety fallback matching the Lenis glide duration
+    const maxDurationMs = usedLenis
+      ? scrollDurSec * 1000
+      : clamp(delta * 0.45, 240, 650) / speed;
+    setTimeout(cleanup, maxDurationMs + 80);
   });
 }
 

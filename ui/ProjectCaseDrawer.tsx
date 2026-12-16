@@ -247,9 +247,10 @@ export const ProjectCaseDrawer: React.FC<ProjectCaseDrawerProps> = ({ project, o
                     onClose();
                     scrollToSection('contact');
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 font-mono text-2xs text-fg-muted uppercase transition-colors hover:border-emerald-400/50 hover:text-emerald-300 active:scale-95"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 font-sans text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25 active:scale-95"
                 >
-                  <span>Build Similar</span>
+                  <span>Book a Project Scope</span>
+                  <ArrowUpRight size={13} />
                 </button>
               </div>
 
