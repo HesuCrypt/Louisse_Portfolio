@@ -14,12 +14,12 @@ export const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <>
+    <div data-home-page="true">
       <Hero />
       <StatsRibbon />
       <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
         <BelowFoldSections />
       </Suspense>
-    </>
+    </div>
   );
 };

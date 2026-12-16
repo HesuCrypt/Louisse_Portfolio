@@ -54,8 +54,33 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute }) => {
 
   useEffect(() => {
     if (currentRoute === '/' && window.location.hash) {
-      const timer = setTimeout(() => scrollToSection(window.location.hash), 30);
-      return () => clearTimeout(timer);
+      const targetId = window.location.hash.replace(/^#/, '');
+      let cancelled = false;
+      let attempts = 0;
+
+      const tryScroll = () => {
+        if (cancelled) return;
+        const homeRoot = document.querySelector('[data-home-page="true"]');
+        const target = homeRoot?.querySelector(`#${CSS.escape(targetId)}`);
+        if (target) {
+          requestAnimationFrame(() => {
+            if (!cancelled) {
+              scrollToSection(targetId);
+            }
+          });
+          return;
+        }
+        if (attempts < 30) {
+          attempts += 1;
+          setTimeout(tryScroll, 50);
+        }
+      };
+
+      const timer = setTimeout(tryScroll, 50);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
     }
     if (currentRoute === '/services') {
       window.scrollTo({ top: 0, behavior: 'auto' });

@@ -10,6 +10,7 @@ export function scrollWithLenis(
   options?: { immediate?: boolean; duration?: number }
 ): boolean {
   if (!lenisInstance) return false;
+  lenisInstance.resize();
   lenisInstance.scrollTo(targetY, {
     duration: options?.duration ?? 1.0,
     immediate: options?.immediate ?? false,
