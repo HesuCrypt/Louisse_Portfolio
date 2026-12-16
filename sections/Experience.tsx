@@ -164,7 +164,7 @@ export const Experience: React.FC = () => {
                     section="experience"
                     order={11 + position * 4}
                     type="frame"
-                    className={`scroll-reveal-row overflow-hidden rounded-2xl border transition-all duration-300 ${
+                    className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
                       isOpen
                         ? 'border-white/25 bg-panel-2'
                         : 'border-white/10 bg-panel hover:border-white/20'

@@ -1,8 +1,7 @@
-import React, { useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Container } from '../ui/Container';
 import { SectionHeader } from '../ui/SectionHeader';
-import { CyberOrb } from '../ui/CyberOrb';
 import { profile } from '../data/profile';
 import { sectionMeta } from '../data/sections';
 import { containerVariants } from '../motion/variants';
@@ -44,23 +43,8 @@ const pipelineNodes = [
 
 export const About: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('about');
-  const [activeNode, setActiveNode] = useState<number>(0);
+  const [activeNode, setActiveNode] = useState<number>(2);
   const [simulating, setSimulating] = useState(false);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ['start 72%', 'end 68%'],
-  });
-
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    if (simulating) return;
-    const idx = Math.min(
-      pipelineNodes.length - 1,
-      Math.max(0, Math.floor(latest * pipelineNodes.length))
-    );
-    setActiveNode((prev) => (prev === idx ? prev : idx));
-  });
 
   const runPipelineSimulation = () => {
     if (simulating) return;
@@ -97,9 +81,9 @@ export const About: React.FC = () => {
             build={{ id: 'about-title', section: 'about', order: 1 }}
           />
 
-          {/* Apple-Style Sticky 3D Scrollytelling + Editorial Bento */}
-          <div ref={stageRef} className="mt-10 grid grid-cols-1 gap-4">
-              {/* Bento 1: Scroll-Scrubbed Sticky 3D Core + 4-Stage Pipeline */}
+          {/* Editorial Minimalist Bento */}
+          <div className="mt-10 grid grid-cols-1 gap-4">
+              {/* Bento 1: Interactive Autonomous AI Workflow Visualizer */}
               <BuildItem
                 id="about-card-pipeline"
                 section="about"
@@ -111,7 +95,7 @@ export const About: React.FC = () => {
                   <div className="flex items-center gap-2.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
                     <span className="font-sans text-xs font-medium text-fg">
-                      AI Automation Architecture &middot; Scroll to scrub
+                      AI Automation Architecture
                     </span>
                   </div>
                   <button
@@ -125,86 +109,62 @@ export const About: React.FC = () => {
                   </button>
                 </div>
 
-                {/* Sticky 2-Column Scrollytelling Stage */}
-                <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-                  {/* Left: Sticky 3D Core scrubbed 1:1 by scroll */}
-                  <div className="rounded-xl border border-line bg-ink/80 p-5 lg:sticky lg:top-24 lg:col-span-5">
-                    <CyberOrb
-                      scrollProgress={scrollYProgress}
-                      statusLabel={`Stage 0${activeNode + 1} // Scrub`}
-                      showCaption={false}
-                      canvasClassName="w-[220px] sm:w-[260px]"
-                    />
-                    <div className="mt-4 border-t border-line pt-3">
-                      <div className="flex items-center justify-between font-mono text-[11px] text-fg-dim">
-                        <span>SCROLL PROGRESS</span>
-                        <span className="text-emerald-400">0{activeNode + 1} / 04</span>
-                      </div>
-                      <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-panel-2">
-                        <motion.div
-                          className="h-full origin-left bg-emerald-400"
-                          style={{ scaleX: scrollYProgress }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: 4 Progressive Architecture Stages */}
-                  <div className="space-y-3.5 lg:col-span-7">
-                    {pipelineNodes.map((node, index) => {
-                      const isSelected = activeNode === index;
-                      return (
-                        <BuildItem
-                          key={node.id}
-                          id={`about-pipe-node-${index}`}
-                          section="about"
-                          order={6 + index}
-                          type="stamp"
+                {/* Interactive 4-Node Pipeline */}
+                <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-4">
+                  {pipelineNodes.map((node, index) => {
+                    const isSelected = activeNode === index;
+                    return (
+                      <BuildItem
+                        key={node.id}
+                        id={`about-pipe-node-${index}`}
+                        section="about"
+                        order={6 + index}
+                        type="stamp"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            setActiveNode(index);
+                          }}
+                          className={`group relative w-full cursor-pointer rounded-lg border p-3.5 text-left transition-all duration-200 ${
+                            isSelected
+                              ? 'border-paper bg-ink shadow-lg'
+                              : 'border-line bg-ink/50 hover:border-line-strong hover:bg-ink'
+                          }`}
                         >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              sound.playClick();
-                              setActiveNode(index);
-                            }}
-                            className={`group relative w-full cursor-pointer rounded-xl border p-4 text-left transition-all duration-300 sm:p-5 ${
-                              isSelected
-                                ? 'border-emerald-400/50 bg-ink shadow-lg'
-                                : 'border-line bg-ink/40 opacity-75 hover:border-line-strong hover:opacity-100'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between font-mono text-xs uppercase">
-                              <span className={isSelected ? 'font-bold text-emerald-400' : 'text-fg-faint'}>
-                                {node.step} &middot; {node.sub}
-                              </span>
-                              <span
-                                className={`h-2 w-2 rounded-full transition-colors ${
-                                  isSelected ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' : 'bg-line-strong'
-                                }`}
-                              />
-                            </div>
-                            <p className="mt-2 font-sans text-base font-semibold text-fg">{node.title}</p>
-                            <p className="mt-1 font-sans text-xs leading-relaxed text-fg-muted">
-                              {node.detail}
-                            </p>
-                          </button>
-                        </BuildItem>
-                      );
-                    })}
+                          <div className="flex items-center justify-between font-mono text-xs uppercase">
+                            <span className={isSelected ? 'text-emerald-400 font-bold' : 'text-fg-faint'}>
+                              {node.step}
+                            </span>
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                                isSelected ? 'bg-emerald-400' : 'bg-line-strong'
+                              }`}
+                            />
+                          </div>
+                          <p className="mt-2 font-sans text-sm font-semibold text-fg">{node.title}</p>
+                          <p className="mt-0.5 font-sans text-xs text-fg-dim">{node.sub}</p>
+                        </button>
+                      </BuildItem>
+                    );
+                  })}
+                </div>
 
-                    {/* Live Node Readout Bar */}
-                    <div className="flex flex-col justify-between gap-3 rounded-xl border border-line bg-ink px-4 py-3 sm:flex-row sm:items-center">
-                      <div className="flex items-center gap-2">
-                        <Sparkles size={14} className="shrink-0 text-emerald-400" />
-                        <p className="font-sans text-xs text-fg-muted">
-                          Active node: <strong className="text-fg">{pipelineNodes[activeNode].title}</strong>
-                        </p>
-                      </div>
-                      <span className="shrink-0 font-mono text-xs font-medium text-emerald-400">
-                        &lt; 120ms latency
-                      </span>
-                    </div>
+                {/* Live Node Readout Bar */}
+                <div className="mt-4 flex flex-col justify-between gap-3 rounded-lg border border-line bg-ink px-4 py-3 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-2.5">
+                    <Sparkles size={14} className="mt-0.5 shrink-0 text-fg-dim" />
+                    <p className="text-sm leading-relaxed text-fg-muted">
+                      <strong className="mr-2 font-sans text-xs font-semibold text-fg">
+                        {pipelineNodes[activeNode].title}:
+                      </strong>
+                      {pipelineNodes[activeNode].detail}
+                    </p>
                   </div>
+                  <span className="shrink-0 font-mono text-xs font-medium text-emerald-400">
+                    &lt; 120ms latency
+                  </span>
                 </div>
               </BuildItem>
 

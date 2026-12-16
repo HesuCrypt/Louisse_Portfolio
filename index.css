@@ -261,11 +261,9 @@
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
   @keyframes scroll-row-rise {
     from {
-      opacity: 0.35;
       transform: translate3d(0, 18px, 0) scale(0.985);
     }
     to {
-      opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
     }
   }
@@ -280,7 +278,6 @@
 @media (prefers-reduced-motion: reduce) {
   .scroll-reveal-row {
     animation: none !important;
-    opacity: 1 !important;
     transform: none !important;
   }
 }
