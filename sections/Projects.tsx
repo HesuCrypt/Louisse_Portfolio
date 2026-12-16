@@ -10,7 +10,7 @@ import { containerVariants, itemVariants } from '../motion/variants';
 import { sound } from '../utils/sound';
 import { BuildItem } from '../components/builder/BuildItem';
 import { ProjectCaseDrawer, type ProjectCaseStudy } from '../ui/ProjectCaseDrawer';
-import { ArrowUpRight, Gamepad2, Play, Quote } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Gamepad2, Play, Quote } from 'lucide-react';
 
 interface PlayableGame {
   id: string;
@@ -85,6 +85,7 @@ const clientQuotes: Record<string, (typeof endorsements)[number]> = {
 const projectVisualMeta: Record<
   string,
   {
+    subtitle: string;
     tags: string[];
     metricNumber: string;
     metricLabel: string;
@@ -94,7 +95,8 @@ const projectVisualMeta: Record<
   }
 > = {
   'ISSY Cosmetics': {
-    tags: ['Shopify Liquid', 'n8n AI', 'Claude API', 'Conversion'],
+    subtitle: 'E-Commerce Architecture & AI Automation',
+    tags: ['Shopify Liquid', 'n8n AI', 'Claude API'],
     metricNumber: '+170%',
     metricLabel: 'Online Sales Lift',
     bars: [28, 42, 55, 68, 84, 100],
@@ -102,7 +104,8 @@ const projectVisualMeta: Record<
     topWash: 'from-emerald-400/[0.06]',
   },
   'Fruit Jam': {
-    tags: ['React', 'Real-Time', 'High-Concurrency', 'Web Audio'],
+    subtitle: 'High-Concurrency Real-Time Web Game',
+    tags: ['React', 'Real-Time', 'Web Audio'],
     metricNumber: '3,400',
     metricLabel: 'Peak Players / 72h',
     bars: [45, 78, 95, 100, 88, 92],
@@ -110,7 +113,8 @@ const projectVisualMeta: Record<
     topWash: 'from-amber-400/[0.06]',
   },
   'La Fleur': {
-    tags: ['E-Commerce', 'Brand UI', 'Mobile Checkout', 'SEO'],
+    subtitle: 'Custom E-Commerce Storefront & Brand UI',
+    tags: ['E-Commerce', 'Brand UI', 'Mobile Checkout'],
     metricNumber: '99.4%',
     metricLabel: 'Checkout Uptime',
     bars: [60, 72, 80, 88, 95, 100],
@@ -118,7 +122,8 @@ const projectVisualMeta: Record<
     topWash: 'from-sky-400/[0.06]',
   },
   'Meridian Auctions': {
-    tags: ['Full-Stack', 'Live Bidding', 'Security Audit', 'Germany'],
+    subtitle: 'Real-Time Luxury Watch Auction Marketplace',
+    tags: ['Full-Stack', 'Live Bidding', 'Security Audit'],
     metricNumber: '0ms',
     metricLabel: 'Sync Drift',
     bars: [70, 75, 85, 90, 96, 100],
@@ -294,19 +299,20 @@ export const Projects: React.FC = () => {
             </BuildItem>
           </div>
 
-          {/* 1. Commercial Platforms Grid */}
+          {/* 1. Commercial Platforms Editorial Ledger */}
           {(viewMode === 'all' || viewMode === 'platforms') && (
             <div className="mt-8">
               {viewMode === 'all' && (
-                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Production platforms" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-sans text-xs font-medium text-fg-dim">
+                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Production platforms" className="mb-3 flex items-center justify-between pb-2 font-sans text-xs font-medium text-fg-dim">
                   <span>Production platforms</span>
-                  <span className="text-fg-faint">Click any card for full case study</span>
+                  <span className="text-fg-faint">Click any row for full case study</span>
                 </BuildItem>
               )}
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="divide-y divide-line border-y border-line">
                 {featured.map((item, index) => {
                   const meta = projectVisualMeta[item.company] || {
+                    subtitle: item.role,
                     tags: ['Web Platform', 'Production'],
                     metricNumber: item.stat,
                     metricLabel: 'Outcome',
@@ -323,16 +329,12 @@ export const Projects: React.FC = () => {
                       section="projects"
                       order={10 + index * 10}
                       type="frame"
-                      className="h-full"
                     >
                       <motion.article
                         variants={itemVariants}
-                        className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-0.5 ${meta.hoverBorder} sm:p-6`}
+                        className="group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-white/[0.02] md:grid-cols-12 md:gap-4 md:px-3"
                       >
-                        <div
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b ${meta.topWash} to-transparent`}
-                        />
+                        {/* Left: Title & 1-line Subtitle */}
                         <div
                           role="button"
                           tabIndex={0}
@@ -344,65 +346,68 @@ export const Projects: React.FC = () => {
                               openPlatformCaseStudy(item);
                             }
                           }}
-                          className="relative z-10 cursor-pointer select-none"
+                          className="cursor-pointer md:col-span-5"
                         >
-                          {/* Top Row: Index + Live Status */}
-                          <div className="flex items-center justify-between gap-4">
-                            <span className="tnum font-mono text-xs text-fg-faint">
-                              {String(index + 1).padStart(2, '0')}
-                            </span>
-
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                              Live
-                            </span>
-                          </div>
-
-                          {/* Middle Row: Company Title + Single Outcome Metric + Clean Pitch */}
-                          <div className="mt-5 pb-2">
-                            <H3 className="text-xl md:text-2xl">
-                              <BuildItem
-                                as="span"
-                                id={`proj-title-${index}`}
-                                section="projects"
-                                order={11 + index * 10}
-                                type="typewriter"
-                                content={item.company}
-                                className="block"
-                              />
-                            </H3>
-                            <p className="mt-2 font-sans text-sm text-fg-dim">
-                              {meta.metricLabel}:{' '}
-                              <span className="tnum font-mono font-semibold text-fg">{meta.metricNumber}</span>
-                            </p>
-                            <p className="mt-3 max-w-[46ch] font-sans text-sm leading-relaxed text-fg-muted line-clamp-2">
-                              {item.description}
-                            </p>
-                          </div>
-
-                          {/* Compact Footer Row */}
-                          <BuildItem
-                            id={`proj-tags-${index}`}
-                            section="projects"
-                            order={12 + index * 10}
-                            type="stamp"
-                            className="mt-5 flex flex-wrap items-center justify-between gap-3"
-                          >
-                            <div>
-                              {quote && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs text-emerald-400">
-                                  <Quote size={10} />
-                                  <span>Client review</span>
-                                </span>
-                              )}
-                            </div>
-
-                            <span className="inline-flex shrink-0 items-center gap-1 font-sans text-xs font-medium text-emerald-400 group-hover:text-emerald-300">
-                              <span>Case study</span>
-                              <ArrowUpRight size={13} />
-                            </span>
-                          </BuildItem>
+                          <H3 className="text-lg font-semibold tracking-tight text-fg transition-colors group-hover:text-white md:text-xl">
+                            <BuildItem
+                              as="span"
+                              id={`proj-title-${index}`}
+                              section="projects"
+                              order={11 + index * 10}
+                              type="typewriter"
+                              content={item.company}
+                              className="block"
+                            />
+                          </H3>
+                          <p className="mt-1 font-sans text-xs text-fg-dim">
+                            {meta.subtitle}
+                          </p>
                         </div>
+
+                        {/* Middle: Stack List */}
+                        <div className="md:col-span-4">
+                          <span className="font-mono text-xs text-fg-dim">
+                            {meta.tags.slice(0, 3).join(' · ')}
+                          </span>
+                        </div>
+
+                        {/* Right: Outcome Metric + Case Study + Live Link */}
+                        <BuildItem
+                          id={`proj-tags-${index}`}
+                          section="projects"
+                          order={12 + index * 10}
+                          type="stamp"
+                          className="flex items-center justify-between gap-4 md:col-span-3 md:justify-end"
+                        >
+                          <span
+                            className="tnum font-mono text-xs font-medium text-emerald-400"
+                            title={meta.metricLabel}
+                          >
+                            {meta.metricNumber}
+                          </span>
+
+                          <div className="flex items-center gap-4">
+                            <button
+                              type="button"
+                              onClick={() => openPlatformCaseStudy(item)}
+                              className="inline-flex cursor-pointer items-center gap-1 font-sans text-xs font-semibold text-fg transition-colors hover:text-emerald-400"
+                            >
+                              <span>Case Study</span>
+                              <ChevronRight size={13} />
+                            </button>
+
+                            <a
+                              href={item.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => sound.playClick()}
+                              className="inline-flex items-center gap-1 font-sans text-xs text-fg-dim transition-colors hover:text-fg"
+                            >
+                              <span>Live</span>
+                              <ArrowUpRight size={12} />
+                            </a>
+                          </div>
+                        </BuildItem>
                       </motion.article>
                     </BuildItem>
                   );
@@ -411,17 +416,17 @@ export const Projects: React.FC = () => {
             </div>
           )}
 
-          {/* 2. Playable Browser Games Subsection */}
+          {/* 2. Playable Browser Games Editorial Ledger */}
           {(viewMode === 'all' || viewMode === 'games') && (
-            <div className={`${viewMode === 'all' ? 'mt-14' : 'mt-10'}`}>
+            <div className={`${viewMode === 'all' ? 'mt-12' : 'mt-8'}`}>
               {viewMode === 'all' && (
-                <BuildItem id="proj-part-2" section="projects" order={58} type="typewriter" content="Playable browser games" className="mb-5 flex items-center justify-between border-b border-line pb-3 font-sans text-xs font-medium text-fg-dim">
+                <BuildItem id="proj-part-2" section="projects" order={58} type="typewriter" content="Playable browser games" className="mb-3 flex items-center justify-between pb-2 font-sans text-xs font-medium text-fg-dim">
                   <span>Playable browser games</span>
                   <span className="text-fg-faint">Interactive 3D &amp; Canvas 2D builds</span>
                 </BuildItem>
               )}
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="divide-y divide-line border-y border-line">
                 {playableGames.map((game, index) => (
                   <BuildItem
                     key={game.id}
@@ -430,80 +435,82 @@ export const Projects: React.FC = () => {
                     order={60 + index * 10}
                     type="frame"
                     accent="cyan"
-                    className="h-full"
                   >
                     <motion.article
                       variants={itemVariants}
-                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/35 sm:p-6"
+                      className="group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-white/[0.02] md:grid-cols-12 md:gap-4 md:px-3"
                     >
-                      <div>
-                        {/* Top Row: Genre + Live Status */}
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <span className="inline-flex items-center gap-1.5 font-sans text-xs text-fg-dim">
-                            <Gamepad2 size={13} className="text-emerald-400" />
-                            <span>{game.genre}</span>
-                          </span>
-
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-950/20 px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-400">
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                            Live
-                          </span>
-                        </div>
-
-                        {/* Title + 1-line Pitch */}
-                        <div className="mt-5 pb-2">
-                          <H3 className="text-xl md:text-2xl">
-                            <BuildItem
-                              as="span"
-                              id={`proj-game-title-${index}`}
-                              section="projects"
-                              order={61 + index * 10}
-                              type="typewriter"
-                              content={game.title}
-                              className="block"
-                            />
-                          </H3>
-                          <p className="mt-2 font-sans text-sm text-fg-dim">
-                            {game.subtitle} &middot; {game.mode}
-                          </p>
-                          <p className="mt-3 max-w-[46ch] font-sans text-sm leading-relaxed text-fg-muted line-clamp-2">
-                            {game.description}
-                          </p>
-                        </div>
+                      {/* Left: Title & Subtitle */}
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open ${game.title} case study`}
+                        onClick={() => openGameCaseStudy(game)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openGameCaseStudy(game);
+                          }
+                        }}
+                        className="cursor-pointer md:col-span-5"
+                      >
+                        <H3 className="text-lg font-semibold tracking-tight text-fg transition-colors group-hover:text-white md:text-xl">
+                          <BuildItem
+                            as="span"
+                            id={`proj-game-title-${index}`}
+                            section="projects"
+                            order={61 + index * 10}
+                            type="typewriter"
+                            content={game.title}
+                            className="block"
+                          />
+                        </H3>
+                        <p className="mt-1 font-sans text-xs text-fg-dim">
+                          {game.subtitle} &middot; {game.genre}
+                        </p>
                       </div>
 
-                      {/* Footer: Case Study + Play CTA */}
-                      <div className="mt-6 flex items-center justify-between gap-3 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => openGameCaseStudy(game)}
-                          className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 font-sans text-xs font-medium text-fg-dim transition-colors hover:text-fg"
-                        >
-                          <span>Case study</span>
-                          <ArrowUpRight size={13} />
-                        </button>
+                      {/* Middle: Tech */}
+                      <div className="md:col-span-4">
+                        <span className="font-mono text-xs text-fg-dim">
+                          {game.tech.slice(0, 3).join(' · ')}
+                        </span>
+                      </div>
 
-                        <BuildItem
-                          as="span"
-                          id={`proj-game-cta-${index}`}
-                          section="projects"
-                          order={62 + index * 10}
-                          type="stamp"
-                          className="inline-flex"
-                        >
+                      {/* Right: Case Study + Play */}
+                      <BuildItem
+                        id={`proj-game-cta-${index}`}
+                        section="projects"
+                        order={62 + index * 10}
+                        type="stamp"
+                        className="flex items-center justify-between gap-4 md:col-span-3 md:justify-end"
+                      >
+                        <span className="font-mono text-xs font-medium text-emerald-400">
+                          60fps
+                        </span>
+
+                        <div className="flex items-center gap-4">
+                          <button
+                            type="button"
+                            onClick={() => openGameCaseStudy(game)}
+                            className="inline-flex cursor-pointer items-center gap-1 font-sans text-xs font-semibold text-fg transition-colors hover:text-emerald-400"
+                          >
+                            <span>Case Study</span>
+                            <ChevronRight size={13} />
+                          </button>
+
                           <a
                             href={game.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => sound.playClick()}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-emerald-400 px-4 py-2 font-sans text-xs font-semibold text-ink transition-colors hover:bg-emerald-300"
+                            className="inline-flex items-center gap-1 font-sans text-xs text-fg-dim transition-colors hover:text-fg"
                           >
-                            <Play size={11} className="fill-current" />
-                            <span>Play game</span>
-                            <ArrowUpRight size={13} />
+                            <span>Play</span>
+                            <ArrowUpRight size={12} />
                           </a>
-                        </BuildItem>
-                      </div>
+                        </div>
+                      </BuildItem>
                     </motion.article>
                   </BuildItem>
                 ))}
