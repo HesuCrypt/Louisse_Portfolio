@@ -729,7 +729,7 @@ async function build(token: CancelToken, h: EngineHooks, el: BuildElement, node:
  */
 export async function runBuild(token: CancelToken, h: EngineHooks): Promise<boolean> {
   const { cursor } = h;
-  const speed = h.speed ?? 1;
+  const speed = (h.speed ?? 1) * 1.25;
 
   if (cursor.x === 0 && cursor.y === 0) {
     const startX = typeof window !== 'undefined' ? window.innerWidth * 0.5 : 500;
