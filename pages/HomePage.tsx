@@ -1,12 +1,18 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Hero } from '../sections/Hero';
 import { StatsRibbon } from '../sections/StatsRibbon';
 
-const BelowFoldSections = lazy(() =>
-  import('./BelowFoldSections').then((m) => ({ default: m.BelowFoldSections }))
-);
+const loadBelowFold = () =>
+  import('./BelowFoldSections').then((m) => ({ default: m.BelowFoldSections }));
+
+const BelowFoldSections = lazy(loadBelowFold);
 
 export const HomePage: React.FC = () => {
+  // Preload below-the-fold chunk right after first paint so builder refs are ready early
+  useEffect(() => {
+    void loadBelowFold();
+  }, []);
+
   return (
     <>
       <Hero />

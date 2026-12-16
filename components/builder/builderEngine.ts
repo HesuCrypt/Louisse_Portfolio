@@ -7,6 +7,7 @@ import {
   type CursorRole,
 } from './builderTypes';
 import type { BuilderAudioApi } from '../../lib/builderAudio';
+import { scrollWithLenis } from '../../ui/SmoothScroll';
 
 /**
  * High-performance single-cursor autonomous build choreography.
@@ -331,13 +332,16 @@ function smoothScrollToTarget(
     window.addEventListener('touchmove', abortListener, { passive: true });
     window.addEventListener('scroll', onScrollEnd, { passive: true });
 
-    try {
-      window.scrollTo({
-        top: targetY,
-        behavior: 'smooth',
-      });
-    } catch {
-      window.scrollTo(0, targetY);
+    const scrollDurSec = clamp(delta * 0.00045, 0.28, 0.65) / speed;
+    if (!scrollWithLenis(targetY, { duration: scrollDurSec })) {
+      try {
+        window.scrollTo({
+          top: targetY,
+          behavior: 'smooth',
+        });
+      } catch {
+        window.scrollTo(0, targetY);
+      }
     }
 
     // Safety fallback: enough time for smooth scroll to finish bringing the section into full view
@@ -765,7 +769,7 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
     }
 
     const sectionSpeed =
-      currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.45;
+      currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.85;
 
     if (isNewSection) {
       await transitionToNextSection(token, node, true, sectionSpeed);

@@ -26,7 +26,7 @@ export const Capabilities: React.FC = () => {
     skills.find((group) => group.category === activeCategory) || skills[0];
 
   return (
-    <section id="capabilities" className="scroll-mt-[var(--topbar-h)] py-20 md:py-32">
+    <section id="capabilities" className="scroll-mt-[var(--topbar-h)] py-14 md:py-20">
       <Container>
         <motion.div
           variants={containerVariants}
@@ -80,7 +80,7 @@ export const Capabilities: React.FC = () => {
             </BuildItem>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-8">
             <AnimatePresence mode="wait">
               {activeView === 'packages' ? (
                 <motion.div
@@ -90,8 +90,8 @@ export const Capabilities: React.FC = () => {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2 }}
                 >
-                  {/* Symmetrical 6-Card Modern Floating Grid (Kota Studio aesthetic) */}
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {/* Compact 6-Card Pricing Grid */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {servicePackages.map((pack, idx) => {
                       const isExpanded = expandedTierId === pack.id;
                       const estimate = formatEstimatedPrice(pack.maxPricePhp ?? pack.basePricePhp);
@@ -106,10 +106,10 @@ export const Capabilities: React.FC = () => {
                           section="capabilities"
                           order={10 + idx * 10}
                           type="frame"
-                          className={`flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-300 ${
+                          className={`flex h-full flex-col justify-between rounded-2xl border p-5 transition-all duration-300 ${
                             pack.popular
                               ? 'border-emerald-500/40 bg-panel-2 shadow-xl hover:border-emerald-400/60'
-                              : 'border-white/10 bg-panel hover:-translate-y-1 hover:border-white/20'
+                              : 'border-white/10 bg-panel hover:-translate-y-0.5 hover:border-white/20'
                           }`}
                         >
                           <div>
@@ -132,7 +132,7 @@ export const Capabilities: React.FC = () => {
                               )}
                             </div>
 
-                            <h4 className="mt-4 font-sans text-xl font-bold tracking-tight text-white">
+                            <h4 className="mt-3 font-sans text-lg font-semibold tracking-tight text-white">
                               <BuildItem
                                 as="span"
                                 id={`cap-title-${idx}`}
@@ -144,14 +144,16 @@ export const Capabilities: React.FC = () => {
                               />
                             </h4>
 
-                            <p className="tnum mt-2 font-mono text-2xl font-bold tracking-[-0.02em] text-fg sm:text-3xl">
-                              {priceDisplay}
-                            </p>
-                            {estimate && (
-                              <p className="font-mono text-xs text-fg-dim">&approx; {estimate}</p>
-                            )}
+                            <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                              <p className="tnum font-mono text-xl font-bold tracking-[-0.02em] text-fg sm:text-2xl">
+                                {priceDisplay}
+                              </p>
+                              {estimate && (
+                                <span className="font-mono text-xs text-fg-dim">&approx; {estimate}</span>
+                              )}
+                            </div>
 
-                            <p className="mt-2 font-mono text-xs text-emerald-400">
+                            <p className="mt-1.5 font-sans text-xs font-medium text-emerald-400">
                               {pack.scopeLine}
                             </p>
 
@@ -163,7 +165,7 @@ export const Capabilities: React.FC = () => {
                                 setExpandedTierId(isExpanded ? null : pack.id);
                               }}
                               aria-expanded={isExpanded}
-                              className="mt-4 flex w-full cursor-pointer items-center justify-between rounded-xl border border-line bg-panel px-3.5 py-2.5 font-mono text-xs tracking-wider2 text-fg-dim uppercase transition-colors hover:border-line-strong hover:text-fg"
+                              className="mt-3 flex w-full cursor-pointer items-center justify-between rounded-xl border border-line bg-panel px-3 py-2 font-sans text-xs font-medium text-fg-dim transition-colors hover:border-line-strong hover:text-fg"
                             >
                               <span>
                                 {isExpanded
@@ -204,7 +206,7 @@ export const Capabilities: React.FC = () => {
                             </AnimatePresence>
                           </div>
 
-                          <div className="mt-6 flex items-center gap-2 border-t border-line pt-4">
+                          <div className="mt-4 flex items-center gap-2 border-t border-line pt-3.5">
                             <button
                               type="button"
                               onClick={() => {
@@ -243,7 +245,7 @@ export const Capabilities: React.FC = () => {
                       section="capabilities"
                       order={10 + servicePackages.length * 10}
                       type="frame"
-                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-panel p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/20"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -255,7 +257,7 @@ export const Capabilities: React.FC = () => {
                           </span>
                         </div>
 
-                        <h4 className="mt-4 font-sans text-xl font-bold tracking-tight text-white">
+                        <h4 className="mt-3 font-sans text-lg font-semibold tracking-tight text-white">
                           <BuildItem
                             as="span"
                             id="cap-title-custom"
@@ -267,23 +269,23 @@ export const Capabilities: React.FC = () => {
                           />
                         </h4>
 
-                        <p className="tnum mt-2 font-mono text-2xl font-bold tracking-[-0.02em] text-fg sm:text-3xl">
+                        <p className="tnum mt-1.5 font-mono text-xl font-bold tracking-[-0.02em] text-fg sm:text-2xl">
                           Bespoke Quote
                         </p>
 
-                        <p className="mt-2 font-mono text-xs text-emerald-400">
-                          Flexible Sprints &middot; Dedicated Capacity
+                        <p className="mt-1.5 font-sans text-xs font-medium text-emerald-400">
+                          Flexible sprints &middot; Dedicated capacity
                         </p>
 
-                        <p className="mt-3 text-xs leading-relaxed text-fg-muted">
+                        <p className="mt-2.5 text-xs leading-relaxed text-fg-muted">
                           Tailored architecture, n8n automated pipelines, custom LLM fine-tuning, and dedicated monthly development capacity.
                         </p>
 
-                        <div className="mt-4 space-y-2 rounded-xl border border-line bg-panel p-4">
-                          <p className="font-mono text-xs tracking-wider uppercase text-fg">
-                            Included Capabilities:
+                        <div className="mt-3 space-y-1.5 rounded-xl border border-line bg-panel p-3.5">
+                          <p className="font-sans text-xs font-medium text-fg">
+                            Included capabilities:
                           </p>
-                          <ul className="space-y-1.5 text-xs text-fg-muted">
+                          <ul className="space-y-1 text-xs text-fg-muted">
                             <li className="flex items-start gap-2">
                               <Check size={12} className="mt-0.5 shrink-0 text-emerald-400" />
                               <span>Custom AI Model &amp; n8n Orchestration</span>
@@ -300,7 +302,7 @@ export const Capabilities: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="mt-6 flex items-center gap-2 border-t border-line pt-4">
+                      <div className="mt-4 flex items-center gap-2 border-t border-line pt-3.5">
                         <button
                           type="button"
                           onClick={() => {

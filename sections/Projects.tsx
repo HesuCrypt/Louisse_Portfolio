@@ -129,7 +129,7 @@ const projectVisualMeta: Record<
 
 export const Projects: React.FC = () => {
   const { index: sectionIndex, label } = sectionMeta('projects');
-  const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('all');
+  const [viewMode, setViewMode] = useState<'all' | 'platforms' | 'games' | 'endorsements'>('platforms');
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectCaseStudy | null>(null);
 
   // Sync hash links for deep links like #testimonials
@@ -209,7 +209,7 @@ export const Projects: React.FC = () => {
   };
 
   return (
-    <section id="projects" className="relative scroll-mt-[var(--topbar-h)] py-20 md:py-32">
+    <section id="projects" className="relative scroll-mt-[var(--topbar-h)] py-14 md:py-20">
       {/* Historical deep link anchors */}
       <span id="featured" className="pointer-events-none absolute -top-24" aria-hidden="true" />
       <span id="testimonials" className="pointer-events-none absolute -top-24" aria-hidden="true" />
@@ -296,15 +296,15 @@ export const Projects: React.FC = () => {
 
           {/* 1. Commercial Platforms Grid */}
           {(viewMode === 'all' || viewMode === 'platforms') && (
-            <div className="mt-10">
+            <div className="mt-8">
               {viewMode === 'all' && (
-                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Production platforms" className="mb-5 flex items-center justify-between border-b border-line pb-3 font-sans text-xs font-medium text-fg-dim">
+                <BuildItem id="proj-part-1" section="projects" order={7} type="typewriter" content="Production platforms" className="mb-4 flex items-center justify-between border-b border-line pb-2.5 font-sans text-xs font-medium text-fg-dim">
                   <span>Production platforms</span>
                   <span className="text-fg-faint">Click any card for full case study</span>
                 </BuildItem>
               )}
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {featured.map((item, index) => {
                   const meta = projectVisualMeta[item.company] || {
                     tags: ['Web Platform', 'Production'],
@@ -327,7 +327,7 @@ export const Projects: React.FC = () => {
                     >
                       <motion.article
                         variants={itemVariants}
-                        className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-1 ${meta.hoverBorder} sm:p-6 md:p-8`}
+                        className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-0.5 ${meta.hoverBorder} sm:p-6`}
                       >
                         <div
                           aria-hidden="true"
@@ -421,7 +421,7 @@ export const Projects: React.FC = () => {
                 </BuildItem>
               )}
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {playableGames.map((game, index) => (
                   <BuildItem
                     key={game.id}
@@ -434,7 +434,7 @@ export const Projects: React.FC = () => {
                   >
                     <motion.article
                       variants={itemVariants}
-                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-4 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/35 sm:p-6 md:p-8"
+                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/35 sm:p-6"
                     >
                       <div>
                         {/* Top Row: Genre + Live Status */}

@@ -96,7 +96,7 @@ export default function App() {
   };
 
   return (
-    <BuilderProvider enabled={route === '/'} scope="hero">
+    <BuilderProvider enabled={route === '/'}>
     <SmoothScroll />
     <main className="rail-offset relative min-h-screen w-full bg-ink text-fg">
       {/* Hairline scroll reading position */}
