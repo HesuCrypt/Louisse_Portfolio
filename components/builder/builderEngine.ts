@@ -409,7 +409,7 @@ async function transitionToNextSection(
 /* ------------------------------------------------------------------------ */
 
 function moveDuration(distance: number, speed: number): number {
-  return clamp(110 + distance * 0.24, 110, 380) / speed;
+  return clamp(240 + distance * 0.42, 240, 680) / speed;
 }
 
 function glide(
@@ -509,12 +509,12 @@ async function stampGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   if (token.cancelled) return;
 
   h.cursor.down = true;
-  await sleep(40 / speed);
+  await sleep(70 / speed);
   triggerHaptic(25); // Stamp micro-vibration
   h.audio.playStampPop();
   reveal(el);
   h.cursor.down = false;
-  await sleep(45 / speed);
+  await sleep(90 / speed);
 }
 
 async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement, node: HTMLElement) {
@@ -539,7 +539,7 @@ async function frameGesture(token: CancelToken, h: EngineHooks, el: BuildElement
   await sleep(25 / speed);
 
   const diagonal = Math.hypot(box.w, box.h);
-  const dragMs = clamp(200 + diagonal * 0.2, 240, 460) / speed;
+  const dragMs = clamp(340 + diagonal * 0.35, 380, 740) / speed;
   await run(token, dragMs, (p) => {
     const e = easeInOut(p);
     cursor.x = box.tl.x + dx * e;
@@ -602,7 +602,7 @@ async function typewriterGesture(
   cursor.caret = true;
   reveal(el);
 
-  const total = clamp(text.length * 16, 180, 680) / speed;
+  const total = clamp(text.length * 28, 300, 1100) / speed;
   let typed = 0;
   await run(token, total, (p) => {
     const chars = Math.round(p * text.length);
@@ -641,7 +641,7 @@ async function counterGesture(token: CancelToken, h: EngineHooks, el: BuildEleme
 
   const ticks = Math.max(1, el.ticks ?? 24);
   let lastTick = 0;
-  await run(token, 620 / speed, (p) => {
+  await run(token, 900 / speed, (p) => {
     const eased = easeOut(p);
     const tick = Math.floor(eased * ticks);
     if (tick !== lastTick) {
@@ -769,7 +769,7 @@ export async function runBuild(token: CancelToken, h: EngineHooks): Promise<bool
     }
 
     const sectionSpeed =
-      currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.85;
+      currentSection === 'nav' || currentSection === 'hero' ? speed : speed * 1.1;
 
     if (isNewSection) {
       await transitionToNextSection(token, node, true, sectionSpeed);
