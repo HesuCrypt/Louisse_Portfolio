@@ -40,7 +40,7 @@ export const StatsRibbon: React.FC = () => {
           section="stats"
           order={1}
           type="frame"
-          className="rounded-2xl border border-white/10 bg-[#0c0d11]"
+          className="rounded-2xl border border-white/10 bg-panel"
         >
           <div className="grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {stats.map((stat, index) => (

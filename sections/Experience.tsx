@@ -166,8 +166,8 @@ export const Experience: React.FC = () => {
                     type="frame"
                     className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
                       isOpen
-                        ? 'border-white/30 bg-[#111216]'
-                        : 'border-white/10 bg-[#0c0d11] hover:border-white/20'
+                        ? 'border-white/25 bg-panel-2'
+                        : 'border-white/10 bg-panel hover:border-white/20'
                     }`}
                   >
                   <button

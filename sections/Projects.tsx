@@ -9,7 +9,6 @@ import { sectionMeta } from '../data/sections';
 import { containerVariants, itemVariants } from '../motion/variants';
 import { sound } from '../utils/sound';
 import { BuildItem } from '../components/builder/BuildItem';
-import { SitePreviewFrame } from '../ui/SitePreviewFrame';
 import { ProjectCaseDrawer, type ProjectCaseStudy } from '../ui/ProjectCaseDrawer';
 import { ArrowUpRight, Gamepad2, Play, Quote } from 'lucide-react';
 
@@ -359,8 +358,8 @@ export const Projects: React.FC = () => {
                             </span>
                           </div>
 
-                          {/* Middle Row: Company Title + Single Outcome Metric */}
-                          <div className="mt-4 pb-5">
+                          {/* Middle Row: Company Title + Single Outcome Metric + Clean Pitch */}
+                          <div className="mt-5 pb-2">
                             <H3 className="text-xl md:text-2xl">
                               <BuildItem
                                 as="span"
@@ -372,21 +371,14 @@ export const Projects: React.FC = () => {
                                 className="block"
                               />
                             </H3>
-                            <p className="mt-1.5 font-sans text-sm text-fg-dim">
+                            <p className="mt-2 font-sans text-sm text-fg-dim">
                               {meta.metricLabel}:{' '}
                               <span className="tnum font-mono font-semibold text-fg">{meta.metricNumber}</span>
                             </p>
+                            <p className="mt-3 max-w-[46ch] font-sans text-sm leading-relaxed text-fg-muted line-clamp-2">
+                              {item.description}
+                            </p>
                           </div>
-
-                          {/* Live Site Visual Preview */}
-                          <SitePreviewFrame
-                            title={item.company}
-                            url={item.link}
-                            subtitle={meta.metricLabel}
-                            badge={item.status}
-                            mobilePreview={item.company === 'Fruit Jam'}
-                            ctaLabel="Visit"
-                          />
 
                           {/* Compact Footer Row */}
                           <BuildItem
@@ -459,7 +451,7 @@ export const Projects: React.FC = () => {
                         </div>
 
                         {/* Title + 1-line Pitch */}
-                        <div className="mt-4 pb-5">
+                        <div className="mt-5 pb-2">
                           <H3 className="text-xl md:text-2xl">
                             <BuildItem
                               as="span"
@@ -471,20 +463,13 @@ export const Projects: React.FC = () => {
                               className="block"
                             />
                           </H3>
-                          <p className="mt-1.5 font-sans text-sm text-fg-dim">
+                          <p className="mt-2 font-sans text-sm text-fg-dim">
                             {game.subtitle} &middot; {game.mode}
                           </p>
+                          <p className="mt-3 max-w-[46ch] font-sans text-sm leading-relaxed text-fg-muted line-clamp-2">
+                            {game.description}
+                          </p>
                         </div>
-
-                        {/* Live Playable / Screenshot Preview */}
-                        <SitePreviewFrame
-                          title={game.title}
-                          url={game.url}
-                          subtitle={game.mode}
-                          badge="Playable Live"
-                          allowEmbed
-                          ctaLabel="Full Screen"
-                        />
                       </div>
 
                       {/* Footer: Case Study + Play CTA */}

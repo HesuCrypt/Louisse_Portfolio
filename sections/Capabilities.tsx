@@ -108,8 +108,8 @@ export const Capabilities: React.FC = () => {
                           type="frame"
                           className={`flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-300 ${
                             pack.popular
-                              ? 'border-emerald-500/40 bg-[#12141a] shadow-xl hover:border-emerald-400/60'
-                              : 'border-white/10 bg-[#0d0e12] hover:-translate-y-1 hover:border-white/20'
+                              ? 'border-emerald-500/40 bg-panel-2 shadow-xl hover:border-emerald-400/60'
+                              : 'border-white/10 bg-panel hover:-translate-y-1 hover:border-white/20'
                           }`}
                         >
                           <div>
@@ -243,7 +243,7 @@ export const Capabilities: React.FC = () => {
                       section="capabilities"
                       order={10 + servicePackages.length * 10}
                       type="frame"
-                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0e12] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-panel p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">

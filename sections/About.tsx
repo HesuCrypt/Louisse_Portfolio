@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Container } from '../ui/Container';
 import { SectionHeader } from '../ui/SectionHeader';
-import { Button } from '../ui/Button';
 import { profile } from '../data/profile';
 import { sectionMeta } from '../data/sections';
-import { containerVariants, itemVariants } from '../motion/variants';
-import { scrollToSection, pushRoute } from '../utils/routing';
+import { containerVariants } from '../motion/variants';
+import { pushRoute } from '../utils/routing';
 import { sound } from '../utils/sound';
 import { ArrowUpRight, Cpu, Globe, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { BuildItem } from '../components/builder/BuildItem';
@@ -82,79 +81,15 @@ export const About: React.FC = () => {
             build={{ id: 'about-title', section: 'about', order: 1 }}
           />
 
-          {/* Cyber-Minimalist Bento Grid */}
-          <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Bento 1: Portrait & Quick Identity HUD (4 cols) */}
-            <div className="lg:col-span-4">
-              <BuildItem
-                id="about-card-portrait"
-                section="about"
-                order={2}
-                type="frame"
-                className="flex h-full flex-col justify-between rounded-xl border border-line-mid bg-panel p-4"
-              >
-                <div>
-                  <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-lg border border-line bg-ink">
-                    <img
-                      src="/louisse-portrait.jpg"
-                      alt="Louisse Dominique Bertillo: Web Developer & AI Implementation"
-                      className="h-full w-full object-cover object-center grayscale contrast-[1.08] transition-transform duration-500 hover:scale-[1.02]"
-                      loading="lazy"
-                    />
-                    {/* Single Calm Location Pill */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-between p-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-ink/80 px-3 py-1 font-sans text-xs font-medium text-fg backdrop-blur-md">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        Manila &middot; Remote
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
-                  <div>
-                    <BuildItem
-                      as="p"
-                      id="about-portrait-name"
-                      section="about"
-                      order={3}
-                      type="typewriter"
-                      content="Louisse Dominique Bertillo"
-                      className="font-sans text-sm font-medium text-fg"
-                    />
-                    <p className="font-sans text-xs text-fg-dim">Full-stack web &amp; AI engineer</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <BuildItem
-                      as="span"
-                      id="about-hire-cta"
-                      section="about"
-                      order={4}
-                      type="stamp"
-                      className="inline-flex"
-                    >
-                      <Button
-                        onClick={() => scrollToSection('contact')}
-                        className="rounded-full px-4 py-2 font-sans text-xs font-medium"
-                        icon={<ArrowUpRight size={13} />}
-                      >
-                        Hire
-                      </Button>
-                    </BuildItem>
-                  </div>
-                </div>
-              </BuildItem>
-            </div>
-
-            {/* Right 8 Columns: Interactive AI Pipeline + 2 Visual Pillar Cards */}
-            <div className="grid grid-cols-1 gap-4 lg:col-span-8">
-              {/* Bento 2: Interactive Autonomous AI Workflow Visualizer */}
+          {/* Editorial Minimalist Bento (No Portrait Photo) */}
+          <div className="mt-10 grid grid-cols-1 gap-4">
+              {/* Bento 1: Interactive Autonomous AI Workflow Visualizer */}
               <BuildItem
                 id="about-card-pipeline"
                 section="about"
                 order={5}
                 type="frame"
-                className="flex flex-col justify-between rounded-xl border border-line-mid bg-panel p-5 sm:p-6"
+                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-panel p-6 sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                   <div className="flex items-center gap-2.5">
@@ -234,14 +169,14 @@ export const About: React.FC = () => {
               </BuildItem>
 
               {/* Bottom 2 Bento Cards */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {/* Bento 3: Performance & Conversion */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {/* Bento 2: Performance & Conversion */}
                 <BuildItem
                   id="about-card-ecommerce"
                   section="about"
                   order={10}
                   type="frame"
-                  className="flex flex-col justify-between rounded-xl border border-line-mid bg-panel p-5"
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-panel p-6 sm:p-7"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -287,13 +222,13 @@ export const About: React.FC = () => {
                   </div>
                 </BuildItem>
 
-                {/* Bento 4: Fixed-Scope Execution */}
+                {/* Bento 3: Fixed-Scope Execution */}
                 <BuildItem
                   id="about-card-execution"
                   section="about"
                   order={11}
                   type="frame"
-                  className="flex flex-col justify-between rounded-xl border border-line-mid bg-panel p-5"
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-panel p-6 sm:p-7"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -337,7 +272,6 @@ export const About: React.FC = () => {
                   </div>
                 </BuildItem>
               </div>
-            </div>
           </div>
         </motion.div>
       </Container>
