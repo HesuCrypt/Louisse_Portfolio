@@ -242,7 +242,10 @@ export const AIChatWidget: React.FC = () => {
         </button>
         </BuildItem>
       ) : (
-        <div className="flex w-[390px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-line-strong bg-ink/95 backdrop-blur-md shadow-2xl">
+        <div
+          data-lenis-prevent
+          className="flex w-[390px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-line-strong bg-ink/95 backdrop-blur-md shadow-2xl"
+        >
           {/* Header */}
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 bg-panel/60">
             <div className="flex items-center gap-3">
@@ -283,7 +286,8 @@ export const AIChatWidget: React.FC = () => {
           {/* Messages */}
           <div
             ref={messagesContainerRef}
-            className="h-[52vh] max-h-[400px] space-y-3.5 overflow-y-auto bg-panel p-3.5 sm:h-84 sm:p-4"
+            data-lenis-prevent
+            className="h-[52vh] max-h-[400px] space-y-3.5 overflow-y-auto overscroll-contain bg-panel p-3.5 sm:h-84 sm:p-4"
           >
             {messages.map((message, index) => {
               const isAssistant = message.role === 'assistant';

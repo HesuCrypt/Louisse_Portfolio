@@ -112,7 +112,10 @@ export const ProjectCaseDrawer: React.FC<ProjectCaseDrawerProps> = ({ project, o
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
+            <div
+              data-lenis-prevent
+              className="flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7"
+            >
               <h2
                 id="project-drawer-title"
                 className="font-sans text-2xl font-bold tracking-tight text-white sm:text-3xl"
