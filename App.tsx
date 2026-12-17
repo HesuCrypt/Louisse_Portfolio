@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { HomePage } from './pages/HomePage';
 import { Header } from './sections/Header';
 import { DesktopIndexRail } from './ui/IndexRail';
@@ -248,6 +249,7 @@ export default function App() {
       </Suspense>
       <BuilderCursor />
     </main>
+    <Analytics />
     </BuilderProvider>
   );
 }
